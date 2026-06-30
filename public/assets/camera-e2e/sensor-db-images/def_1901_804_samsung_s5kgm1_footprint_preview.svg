@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560">
+<rect width="100%" height="100%" rx="10" fill="#07131f"/>
+<text x="28" y="34" fill="#e2e8f0" font-family="Inter, Arial" font-size="18" font-weight="700">Samsung S5KGM1 (DEF-1901-804)</text>
+<text x="28" y="56" fill="#94a3b8" font-family="Inter, Arial" font-size="12">4 x 4 pixels, quad, split=none</text>
+<rect x="48.81" y="396.81" width="114.38" height="114.38" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="164.81" y="396.81" width="114.38" height="114.38" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="280.81" y="396.81" width="114.38" height="114.38" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="396.81" y="396.81" width="114.38" height="114.38" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="48.81" y="280.81" width="114.38" height="114.38" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="164.81" y="280.81" width="114.38" height="114.38" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="280.81" y="280.81" width="114.38" height="114.38" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="396.81" y="280.81" width="114.38" height="114.38" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="48.81" y="164.81" width="114.38" height="114.38" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="164.81" y="164.81" width="114.38" height="114.38" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="280.81" y="164.81" width="114.38" height="114.38" rx="3" fill="#3b82f6" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="396.81" y="164.81" width="114.38" height="114.38" rx="3" fill="#3b82f6" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="48.81" y="48.81" width="114.38" height="114.38" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="164.81" y="48.81" width="114.38" height="114.38" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="280.81" y="48.81" width="114.38" height="114.38" rx="3" fill="#3b82f6" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="396.81" y="48.81" width="114.38" height="114.38" rx="3" fill="#3b82f6" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="51.19" y="283.19" width="225.62" height="225.62" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="164.00" y="396.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">quad_0_0</text>
+<rect x="283.19" y="283.19" width="225.62" height="225.62" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="396.00" y="396.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">quad_2_0</text>
+<rect x="51.19" y="51.19" width="225.62" height="225.62" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="164.00" y="164.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">quad_0_2</text>
+<rect x="283.19" y="51.19" width="225.62" height="225.62" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="396.00" y="164.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">quad_2_2</text>
+<text x="28" y="532" fill="#94a3b8" font-family="Inter, Arial" font-size="12">Footprint preview from parametric CAD source; open model.step/model.brep in FreeCAD for 3D review.</text>
+</svg>

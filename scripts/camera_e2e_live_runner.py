@@ -37,6 +37,7 @@ def run_inner_simulation(
     code = r"""
 import json
 import re
+import sqlite3
 import sys
 import time
 import datetime as dt
@@ -78,6 +79,19 @@ from pyisetcam import (
 from pyisetcam.camera import camera_acutance, camera_color_accuracy, camera_mtf, camera_vsnr
 from pyisetcam.optics import oi_psf, psf_find_criterion_radius, rt_psf_interp
 from pyisetcam.sensor import _sensor_from_upstream_model, mlens_get, sensor_snr
+
+try:
+    from pyisetcam import (
+        fdtd_sensor_lut_load,
+        sensor_attach_fdtd_lut,
+        sensor_attach_physics_lut,
+        tcad_sensor_db_load,
+    )
+    SENSOR_DESIGN_PHYSICS_AVAILABLE = True
+    SENSOR_DESIGN_PHYSICS_IMPORT_ERROR = ""
+except Exception as exc:
+    SENSOR_DESIGN_PHYSICS_AVAILABLE = False
+    SENSOR_DESIGN_PHYSICS_IMPORT_ERROR = f"{type(exc).__name__}: {exc}"
 
 try:
     from pyisetcam import (
@@ -378,6 +392,128 @@ def apply_catalog_lens_asset(camera, lens_asset, store, warnings, applied):
     return camera, applied_any
 
 
+def resolve_lens_db_asset(lens_asset, warnings):
+    if not str(lens_asset).startswith("lensdb:"):
+        return None
+    try:
+        _, db_name, simulation_id = str(lens_asset).split(":", 2)
+    except ValueError:
+        warnings.append(f"lens.db.parse={lens_asset} ignored: expected lensdb:<dbName>:<simulationId>.")
+        return None
+
+    catalog_path = camera_e2e_root / "reports" / "db_catalog" / "camerae2e_db_catalog.json"
+    if not catalog_path.exists():
+        warnings.append(f"lens.db.catalog missing: {catalog_path}")
+        return None
+    try:
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        entries = catalog.get("entries", [])
+    except Exception as exc:
+        warnings.append(f"lens.db.catalog load failed: {type(exc).__name__}: {exc}")
+        return None
+
+    db_path = None
+    for entry in entries:
+        if entry.get("name") == db_name and entry.get("family") == "lens":
+            candidate = Path(str(entry.get("path") or ""))
+            if candidate.exists():
+                db_path = candidate
+                break
+    if db_path is None:
+        warnings.append(f"lens.db={db_name} not found in CameraE2E DB catalog.")
+        return None
+
+    try:
+        con = sqlite3.connect(db_path)
+        con.row_factory = sqlite3.Row
+        row = con.execute(
+            'select * from simulation_results where simulation_id = ? limit 1',
+            (simulation_id,),
+        ).fetchone()
+        con.close()
+    except Exception as exc:
+        warnings.append(f"lens.db.read={db_name}:{simulation_id} failed: {type(exc).__name__}: {exc}")
+        return None
+    if row is None:
+        warnings.append(f"lens.db.simulation_id={simulation_id} not found in {db_name}.")
+        return None
+
+    return {
+        "dbName": db_name,
+        "dbPath": str(db_path),
+        "simulationId": simulation_id,
+        "lensId": row["lens_id"],
+        "company": row["company"],
+        "publicationNumber": row["publication_number"],
+        "configuration": row["configuration"],
+        "readiness": row["readiness"],
+        "simulationStatus": row["simulation_status"],
+        "simulationModel": row["simulation_model"],
+        "focalLengthMm": row["focal_length_mm"],
+        "fNumber": row["f_number"],
+        "fieldOfViewDeg": row["field_of_view_deg"],
+        "imageHeightMm": row["image_height_mm"],
+        "halfFieldDeg": row["half_field_deg"],
+        "surfaceCount": row["surface_count"],
+        "asphereCount": row["asphere_count"],
+        "sourceSurfacesCsv": row["source_surfaces_csv"],
+    }
+
+
+def apply_lens_db_asset(camera, lens_asset, warnings, applied):
+    parsed = resolve_lens_db_asset(lens_asset, warnings)
+    if parsed is None:
+        return camera, False
+    applied_any = False
+    wave = np.asarray(oi_get(camera.fields["oi"], "wave"), dtype=float).reshape(-1)
+    lens_payload = {
+        "type": "lens-db",
+        "name": parsed["simulationId"],
+        "company": parsed.get("company"),
+        "publication_number": parsed.get("publicationNumber"),
+        "configuration": parsed.get("configuration"),
+        "simulation_model": parsed.get("simulationModel"),
+        "wave": wave,
+        "transmittance": np.ones(wave.size, dtype=float),
+    }
+    camera = try_apply(
+        f"lens.db.identity={parsed['dbName']}:{parsed['simulationId']}",
+        lambda: camera_set(camera, "optics lens", lens_payload),
+        warnings,
+        applied,
+    ) or camera
+    applied_any = True
+    if parsed.get("focalLengthMm"):
+        camera = try_apply(
+            f"lens.db.focalLengthMm={float(parsed['focalLengthMm']):.4g}",
+            lambda: camera_set(camera, "optics focal length", float(parsed["focalLengthMm"]) / 1000.0),
+            warnings,
+            applied,
+        ) or camera
+        applied_any = True
+    if parsed.get("fNumber"):
+        camera = try_apply(
+            f"lens.db.fNumber={float(parsed['fNumber']):.4g}",
+            lambda: camera_set(camera, "optics fnumber", float(parsed["fNumber"])),
+            warnings,
+            applied,
+        ) or camera
+        applied_any = True
+    if parsed.get("fieldOfViewDeg"):
+        camera = try_apply(
+            f"lens.db.fovDeg={float(parsed['fieldOfViewDeg']):.4g}",
+            lambda: camera_set(camera, "oi fov", float(parsed["fieldOfViewDeg"])),
+            warnings,
+            applied,
+        ) or camera
+        applied_any = True
+    warnings.append(
+        "Selected LensDB entry applies focal length, F-number, FOV, and lens identity from CameraE2E LensDB. "
+        "Surface PSF/aberration is used only when a matched raytrace PSF asset is resolved by the adapter."
+    )
+    return camera, applied_any
+
+
 def apply_sensor_reference_asset(camera, reference_asset, store, warnings, applied):
     if not reference_asset:
         return camera, False
@@ -419,6 +555,70 @@ def apply_sensor_reference_asset(camera, reference_asset, store, warnings, appli
     except Exception as exc:
         warnings.append(f"sensor.asset={reference_asset} ignored: {type(exc).__name__}: {exc}")
         return camera, False
+
+
+def apply_sensor_design_physics(camera, request, warnings, applied):
+    sensor_design = request.get("sensorDesign", {}) or {}
+    if not sensor_design.get("enabled", False):
+        return camera
+    if not SENSOR_DESIGN_PHYSICS_AVAILABLE:
+        warnings.append(
+            "sensorDesign.enabled but CameraE2E FDTD/TCAD functions are unavailable: "
+            + SENSOR_DESIGN_PHYSICS_IMPORT_ERROR
+        )
+        return camera
+
+    fdtd_request = sensor_design.get("fdtd", {}) or {}
+    tcad_request = sensor_design.get("tcad", {}) or {}
+    fdtd_lut_source = str(fdtd_request.get("lutSource", "") or "")
+    fdtd_mode = str(fdtd_request.get("mode", "qe+field+crosstalk") or "qe+field+crosstalk")
+    crosstalk_strength = safe_float(fdtd_request.get("crosstalkStrength", 0.25), 0.25)
+    tcad_enabled = bool(tcad_request.get("enabled", False))
+
+    try:
+        fdtd_lut = fdtd_sensor_lut_load(fdtd_lut_source) if fdtd_lut_source else fdtd_sensor_lut_load()
+        applied.append(f"sensorDesign.fdtd.lutSource={fdtd_lut_source or 'CameraE2E default LUT'}")
+        sensor = camera.fields["sensor"]
+        if tcad_enabled:
+            tcad_root = str(tcad_request.get("dbSource", "") or "")
+            tcad_db = tcad_sensor_db_load(root=tcad_root or None)
+            updated = sensor_attach_physics_lut(
+                sensor,
+                fdtd_lut=fdtd_lut,
+                tcad_db=tcad_db,
+                fdtd_kwargs={
+                    "mode": fdtd_mode,
+                    "crosstalk_strength": crosstalk_strength,
+                    "enabled": True,
+                },
+                tcad_kwargs={
+                    "case": str(tcad_request.get("caseName", "edge20x") or "edge20x"),
+                    "mode": str(tcad_request.get("mode", "collection") or "collection"),
+                    "enabled": True,
+                },
+            )
+            applied.append("sensorDesign.attach=FDTD+TCAD/DevSim")
+        else:
+            updated = sensor_attach_fdtd_lut(
+                sensor,
+                fdtd_lut,
+                mode=fdtd_mode,
+                crosstalk_strength=crosstalk_strength,
+                enabled=True,
+            )
+            applied.append("sensorDesign.attach=FDTD")
+        camera = try_apply(
+            f"sensorDesign.fdtd.mode={fdtd_mode};crosstalk={crosstalk_strength:.4g}",
+            lambda: camera_set(camera, "sensor", updated),
+            warnings,
+            applied,
+        ) or camera
+        warnings.append(
+            "Sensor Design FDTD/TCAD attachment is proxy/smoke evidence unless the selected LUT and TCAD accuracy gates pass."
+        )
+    except Exception as exc:
+        warnings.append(f"sensorDesign attachment failed; baseline sensor path used. {type(exc).__name__}: {exc}")
+    return camera
 
 
 def normalize_model_name(value):
@@ -659,6 +859,7 @@ def camera_from_request(request, store, warnings, applied):
     fov_authority = valid_fov_authority(lens_req.get("fovAuthority", "physicalGeometry"), warnings)
     raytrace_asset_applied = False
     catalog_lens_applied = False
+    lens_db_applied = False
 
     sensor_type = str(assets_req.get("sensorType", "default") or "default")
     sensor_variant = str(assets_req.get("sensorVariant", "") or "")
@@ -711,6 +912,8 @@ def camera_from_request(request, store, warnings, applied):
             )
     elif lens_mode in {"catalogLens", "lensFileReference"} and lens_asset:
         camera, catalog_lens_applied = apply_catalog_lens_asset(camera, lens_asset, store, warnings, applied)
+    elif lens_mode == "lensDb" and lens_asset:
+        camera, lens_db_applied = apply_lens_db_asset(camera, lens_asset, warnings, applied)
     color_filter_asset = str(assets_req.get("colorFilterAsset", "") or "")
     if color_filter_asset:
         camera, _ = apply_sensor_reference_asset(camera, color_filter_asset, store, warnings, applied)
@@ -719,8 +922,10 @@ def camera_from_request(request, store, warnings, applied):
         applied.append("lens.geometry.lockedByRaytraceAsset")
     if catalog_lens_applied and any(key in lens_req for key in ["fNumber", "focalLengthMm", "hfovDeg", "transmittanceScale"]):
         applied.append("lens.geometry.lockedByCatalogLens")
+    if lens_db_applied and any(key in lens_req for key in ["fNumber", "focalLengthMm", "hfovDeg", "transmittanceScale"]):
+        applied.append("lens.geometry.lockedByLensDB")
 
-    lens_geometry_locked = raytrace_asset_applied or catalog_lens_applied
+    lens_geometry_locked = raytrace_asset_applied or catalog_lens_applied or lens_db_applied
     if "fNumber" in lens_req and not lens_geometry_locked:
         camera = try_apply(
             f"lens.fNumber={lens_req['fNumber']}",
@@ -864,7 +1069,7 @@ def resolve_fov_authority(camera, scene, request, warnings, applied):
     sensor_req = request.get("sensor", {})
     requested_authority = valid_fov_authority(lens_req.get("fovAuthority", "physicalGeometry"), warnings)
     lens_mode = str(assets_req.get("lensMode", "none") or "none")
-    has_lens_asset = bool(assets_req.get("lensAsset")) and lens_mode in {"raytraceOptics", "catalogLens", "lensFileReference"}
+    has_lens_asset = bool(assets_req.get("lensAsset")) and lens_mode in {"raytraceOptics", "catalogLens", "lensFileReference", "lensDb"}
 
     if has_lens_asset:
         if requested_authority != "lensAsset":
@@ -2067,6 +2272,38 @@ def _lens_catalog_asset_payload(request, store):
     }
 
 
+def _lens_db_asset_payload(request, warnings):
+    assets = request.get("assets", {}) or {}
+    lens_asset = assets.get("lensAsset")
+    if not lens_asset or assets.get("lensMode") != "lensDb":
+        return None
+    parsed = resolve_lens_db_asset(lens_asset, warnings)
+    if parsed is None:
+        return None
+    metrics = [
+        _static_metric("LensDB entry", parsed.get("simulationId"), "", parsed.get("dbName"), "Selected CameraE2E LensDB simulation_id."),
+        _static_metric("Company", parsed.get("company"), "", "LensDB", "Lens patent company."),
+        _static_metric("Publication", parsed.get("publicationNumber"), "", "LensDB", "Patent publication identifier."),
+        _static_metric("Configuration", parsed.get("configuration"), "", "LensDB", "LensDB configuration / zoom state."),
+        _static_metric("Simulation model", parsed.get("simulationModel"), "", "LensDB", "CameraE2E simulation model stored in LensDB."),
+        _static_metric("Focal length", parsed.get("focalLengthMm"), "mm", "LensDB", "Focal length applied to this camera run."),
+        _static_metric("F-number", parsed.get("fNumber"), "", "LensDB", "F-number applied to this camera run."),
+        _static_metric("FOV", parsed.get("fieldOfViewDeg"), "deg", "LensDB", "Field of view applied to the optical image."),
+        _static_metric("Image height", parsed.get("imageHeightMm"), "mm", "LensDB", "Reference image height from LensDB."),
+        _static_metric("Surfaces", parsed.get("surfaceCount"), "", "LensDB", "Number of prescription surfaces in the LensDB row."),
+        _static_metric("Aspheres", parsed.get("asphereCount"), "", "LensDB", "Number of aspheric surfaces in the LensDB row."),
+    ]
+    return {
+        "scene": "lens DB surface / ray-transfer",
+        "purpose": "CameraE2E LensDB row selected for focal/F-number/FOV optics configuration and patent/surface provenance.",
+        "source": f"{parsed.get('dbName')}:{parsed.get('simulationId')}",
+        "status": "completed",
+        "artifactKey": "",
+        "metrics": metrics,
+        "charts": [],
+    }
+
+
 def _raytrace_asset_metadata_payload(camera, request):
     assets = request.get("assets", {}) or {}
     lens_asset = assets.get("lensAsset")
@@ -2132,8 +2369,8 @@ def _raytrace_asset_metadata_payload(camera, request):
             _static_metric("PSF wavelengths", int(psf_wave.size), "", "metadata", "Number of raytrace PSF wavelength samples."),
             _static_metric("Geometry field samples", int(geom_field.size), "", "metadata", "Number of distortion geometry field-height samples."),
             _static_metric("Geometry wavelengths", int(geom_wave.size), "", "metadata", "Number of distortion geometry wavelength samples."),
-            _static_metric("RI field samples", int(ri_field.size), "", "metadata", "Number of relative-illumination field-height samples."),
-            _static_metric("RI wavelengths", int(ri_wave.size), "", "metadata", "Number of relative-illumination wavelength samples."),
+            _static_metric("Relative illumination field samples", int(ri_field.size), "", "metadata", "Number of relative-illumination field-height samples."),
+            _static_metric("Relative illumination wavelengths", int(ri_wave.size), "", "metadata", "Number of relative-illumination wavelength samples."),
         ]
     )
 
@@ -2207,13 +2444,13 @@ def off_axis_illumination_summary(oi, request):
             if has_ri_table:
                 edge_ri = round(float(np.nanmin(ri_function[-1, :])), 4)
                 authority = "raytraceRelativeIllumination+cos4Falloff" if cos4_applied else "raytraceRelativeIllumination"
-                model = "Raytrace RI table + Cos4 fall-off" if cos4_applied else "Raytrace RI table"
+                model = "Raytrace relative-illumination table + Cos4 fall-off" if cos4_applied else "Raytrace relative-illumination table"
             else:
-                authority = "cos4Falloff" if cos4_applied else "raytraceNoRITable"
-                model = "Raytrace optics + Cos4 fall-off" if cos4_applied else "Raytrace optics without RI table"
+                authority = "cos4Falloff" if cos4_applied else "raytraceNoRelativeIlluminationTable"
+                model = "Raytrace optics + Cos4 fall-off" if cos4_applied else "Raytrace optics without relative-illumination table"
         except Exception:
-            authority = "cos4Falloff" if cos4_applied else "raytraceRITableUnavailable"
-            model = "Raytrace optics + Cos4 fall-off" if cos4_applied else "Raytrace RI table unavailable"
+            authority = "cos4Falloff" if cos4_applied else "raytraceRelativeIlluminationTableUnavailable"
+            model = "Raytrace optics + Cos4 fall-off" if cos4_applied else "Raytrace relative-illumination table unavailable"
 
     return {
         "authority": authority,
@@ -2225,7 +2462,7 @@ def off_axis_illumination_summary(oi, request):
         "fieldSamples": field_samples,
         "wavelengthSamples": wavelength_samples,
         "edgeRIMin": edge_ri,
-        "policy": "Raytrace RI table is preferred when exposed by the selected optics asset. Cos4 is applied only when the active optics offaxis method resolves to cos4th.",
+        "policy": "Raytrace relative-illumination table is preferred when exposed by the selected optics asset. Cos4 is applied only when the active optics offaxis method resolves to cos4th.",
     }
 
 
@@ -2342,17 +2579,17 @@ def _raytrace_geometry_payload(camera):
                 "status": "completed",
                 "artifactKey": "",
                 "metrics": [
-                    _static_metric("RI authority", "Raytrace RI table", "", "CameraE2E", "Relative illumination authority for this raytrace optics asset."),
+                    _static_metric("Relative illumination authority", "Raytrace relative-illumination table", "", "CameraE2E", "Relative illumination authority for this raytrace optics asset."),
                     _static_metric("Cos4 applied", "Yes" if cos4_applied else "No", "", "CameraE2E", "Cos4 fall-off is applied only when the active optics offaxis method resolves to cos4th."),
-                    _static_metric("Edge RI min", edge_ri, "", "CameraE2E", "Minimum selected-wavelength relative illumination at the edge field sample."),
-                    _static_metric("RI field samples", usable, "", "CameraE2E", "Relative illumination field-height sample count."),
-                    _static_metric("RI wavelengths", ri_function.shape[1], "", "CameraE2E", "Relative illumination wavelength channels."),
+                    _static_metric("Edge relative illumination min", edge_ri, "", "CameraE2E", "Minimum selected-wavelength relative illumination at the edge field sample."),
+                    _static_metric("Relative illumination field samples", usable, "", "CameraE2E", "Relative illumination field-height sample count."),
+                    _static_metric("Relative illumination wavelengths", ri_function.shape[1], "", "CameraE2E", "Relative illumination wavelength channels."),
                 ],
                 "charts": [
                     {
                         "id": "camera_e2e_relative_illumination",
                         "title": "Raytrace relative illumination",
-                        "description": "Field-dependent relative illumination from the selected optics. This is the lens vignetting / RI evidence before ISP lens shading correction.",
+                        "description": "Field-dependent relative illumination from the selected optics. This is the lens vignetting / relative-illumination evidence before ISP lens shading correction.",
                         "kind": "line",
                         "xKey": "fieldHeightMm",
                         "xLabel": "field height mm",
@@ -2414,13 +2651,13 @@ def _sensor_optical_stack_payload(camera):
             [
                 _static_metric("Sensor stack layers", usable, "", "CameraE2E", "Pixel optical stack layer count from sensor_get."),
                 _static_metric("Stack height", float(np.sum(thickness_um)) if thickness_um.size else None, "um", "CameraE2E", "Sum of pixel optical stack layer thicknesses."),
-                _static_metric("Max stack RI", float(np.nanmax(refractive_indices)) if refractive_indices.size else None, "", "CameraE2E", "Maximum pixel stack refractive index."),
+                _static_metric("Max stack refractive index", float(np.nanmax(refractive_indices)) if refractive_indices.size else None, "", "CameraE2E", "Maximum pixel stack refractive index."),
             ]
         )
         charts.append(
             {
-                "id": "camera_e2e_sensor_stack_ri",
-                "title": "Sensor pixel stack RI / thickness",
+                "id": "camera_e2e_sensor_stack_refractive_index",
+                "title": "Sensor pixel stack refractive index / thickness",
                 "description": "Pixel optical-stack layer thickness and refractive indices exposed by the active CameraE2E sensor.",
                 "kind": "bar",
                 "xKey": "layer",
@@ -2444,7 +2681,7 @@ def _sensor_optical_stack_payload(camera):
                 [
                     _static_metric("Microlens CRA", mlens_get(microlens, "chief ray angle"), "deg", "CameraE2E", "Microlens chief ray angle."),
                     _static_metric("Microlens F-number", mlens_get(microlens, "ml fnumber"), "", "CameraE2E", "Microlens F-number."),
-                    _static_metric("Microlens RI", mlens_get(microlens, "ml refractive index"), "", "CameraE2E", "Microlens refractive index."),
+                    _static_metric("Microlens refractive index n", mlens_get(microlens, "ml refractive index"), "", "CameraE2E", "Microlens material refractive index."),
                     _static_metric("Microlens offset", mlens_get(microlens, "microlens offset", "microns"), "um", "CameraE2E", "Microlens offset."),
                 ]
             )
@@ -2452,11 +2689,11 @@ def _sensor_optical_stack_payload(camera):
             pass
 
     if not metrics:
-        metrics = [_static_metric("status", "not available", "", "not_available", "Active sensor did not expose pixel stack RI/layer thickness.")]
+        metrics = [_static_metric("status", "not available", "", "not_available", "Active sensor did not expose pixel stack refractive index/layer thickness.")]
 
     return {
         "scene": "sensor optical stack / microlens",
-        "purpose": "Sensor pixel optical-stack RI, layer thickness, and microlens metadata used for chief-ray and sensor stack review.",
+        "purpose": "Sensor pixel optical-stack refractive index, layer thickness, and microlens metadata used for chief-ray and sensor stack review.",
         "source": "CameraE2E sensor_get(pixel stack / microlens)",
         "status": "completed" if charts else "failed",
         "artifactKey": "",
@@ -2872,6 +3109,9 @@ def stack_characterization_report(camera, request, store, warnings):
     catalog_payload = _lens_catalog_asset_payload(request, store)
     if catalog_payload is not None:
         tests.append(catalog_payload)
+    lens_db_payload = _lens_db_asset_payload(request, warnings)
+    if lens_db_payload is not None:
+        tests.append(lens_db_payload)
 
     try:
         tests.append(_sensor_optical_stack_payload(camera))
@@ -2880,7 +3120,7 @@ def stack_characterization_report(camera, request, store, warnings):
         tests.append(
             {
                 "scene": "sensor optical stack / microlens",
-                "purpose": "Sensor pixel optical-stack RI, layer thickness, and microlens metadata used for chief-ray and sensor stack review.",
+                "purpose": "Sensor pixel optical-stack refractive index, layer thickness, and microlens metadata used for chief-ray and sensor stack review.",
                 "source": "not available",
                 "status": "failed",
                 "artifactKey": "",
@@ -2912,12 +3152,12 @@ def stack_characterization_report(camera, request, store, warnings):
         psf_width = "not selected"
         psf_width_source = "requires raytrace optics asset"
     max_distortion, max_distortion_unit, max_distortion_source = find_metric("Max distortion")
-    edge_ri, edge_ri_unit, edge_ri_source = find_metric("Edge RI min")
+    edge_ri, edge_ri_unit, edge_ri_source = find_metric("Edge relative illumination min")
     oc_offset, oc_offset_unit, oc_offset_source = find_metric("OC offset")
     stack_layers, stack_layers_unit, stack_layers_source = find_metric("Sensor stack layers")
     return {
         "protocolVersion": "stack-characterization-v2",
-        "provenance": "Pre-run CameraE2E stack characterization. It reads active sensor spectral QE, raytrace asset metadata, raytrace PSF, raytrace distortion/relative illumination, Lens DB surface/IOR metadata when exposed, sensor optical-stack RI, and module calibration metadata. It does not run the selected scene pipeline.",
+        "provenance": "Pre-run CameraE2E stack characterization. It reads active sensor spectral QE, raytrace asset metadata, raytrace PSF, raytrace distortion/relative illumination, Lens DB surface/IOR metadata when exposed, sensor optical-stack refractive index, and module calibration metadata. It does not run the selected scene pipeline.",
         "primaryScene": "none",
         "summary": [
             {"label": "Peak spectral QE", "value": peak_qe, "unit": peak_qe_unit, "source": peak_qe_source or "active sensor QE"},
@@ -2925,7 +3165,7 @@ def stack_characterization_report(camera, request, store, warnings):
             {"label": "QE channels", "value": qe_channels, "unit": qe_channels_unit, "source": qe_channels_source or "active sensor QE"},
             {"label": "PSF width", "value": psf_width, "unit": psf_width_unit, "source": psf_width_source or "raytrace optics PSF"},
             {"label": "Max distortion", "value": max_distortion, "unit": max_distortion_unit, "source": max_distortion_source or "raytrace geometry / calibration"},
-            {"label": "Edge RI", "value": edge_ri, "unit": edge_ri_unit, "source": edge_ri_source or "relative illumination"},
+            {"label": "Edge relative illumination", "value": edge_ri, "unit": edge_ri_unit, "source": edge_ri_source or "relative illumination"},
             {"label": "OC offset", "value": oc_offset, "unit": oc_offset_unit, "source": oc_offset_source or "module calibration"},
             {"label": "Sensor stack layers", "value": stack_layers, "unit": stack_layers_unit, "source": stack_layers_source or "sensor optical stack"},
         ],
@@ -2961,6 +3201,7 @@ start = time.perf_counter()
 store = AssetStore.default()
 scene = scene_from_request(request, store, warnings, applied)
 camera = camera_from_request(request, store, warnings, applied)
+camera = apply_sensor_design_physics(camera, request, warnings, applied)
 scene = align_scene_to_camera_asset(scene, camera, request, warnings, applied)
 camera, scene, resolved_fov_authority = resolve_fov_authority(camera, scene, request, warnings, applied)
 camera = apply_lens_physics(camera, request, store, warnings, applied)
@@ -3076,7 +3317,7 @@ scene_summary = {
     ),
 }
 requested_hfov = request.get("lens", {}).get("hfovDeg")
-lens_asset_selected = assets_request.get("lensMode") in {"raytraceOptics", "catalogLens", "lensFileReference"} and assets_request.get("lensAsset")
+lens_asset_selected = assets_request.get("lensMode") in {"raytraceOptics", "catalogLens", "lensFileReference", "lensDb"} and assets_request.get("lensAsset")
 oi_reported_fov = float(oi_get(oi, "fov"))
 sensor_size_for_fov = np.asarray(sensor_get(sensor, "size"), dtype=int).reshape(-1)
 sensor_rows_for_fov = int(sensor_size_for_fov[0]) if sensor_size_for_fov.size else 0
@@ -3100,6 +3341,9 @@ if assets_request.get("lensMode") == "raytraceOptics" and assets_request.get("le
 elif assets_request.get("lensMode") in {"catalogLens", "lensFileReference"} and assets_request.get("lensAsset"):
     lens_source = "catalog lens approximation"
     lens_numeric_policy = "numeric lens controls locked by catalog asset"
+elif assets_request.get("lensMode") == "lensDb" and assets_request.get("lensAsset"):
+    lens_source = "CameraE2E LensDB entry"
+    lens_numeric_policy = "numeric lens controls locked by LensDB entry"
 else:
     lens_source = "generated/default optics"
     lens_numeric_policy = "numeric lens controls applied before physics mode"
@@ -3254,6 +3498,7 @@ asset_summary = {
     "sensorType": str(assets_request.get("sensorType", "default")),
     "sensorVariant": str(assets_request.get("sensorVariant", "")),
     "colorFilterAsset": str(assets_request.get("colorFilterAsset", "")),
+    "imageSensorDbAsset": str(assets_request.get("imageSensorDbAsset", "")),
 }
 physics_request = request.get("lensPhysics", {}) or {}
 try:
@@ -3314,6 +3559,21 @@ resolution_summary = {
     "sensor": sensor_resize_policy,
     "outputImageShape": [int(x) for x in np.asarray(srgb).shape],
 }
+sensor_design_request = request.get("sensorDesign", {}) or {}
+sensor_design_fdtd_request = sensor_design_request.get("fdtd", {}) or {}
+sensor_design_tcad_request = sensor_design_request.get("tcad", {}) or {}
+sensor_design_summary = {
+    "enabled": bool(sensor_design_request.get("enabled", False)),
+    "fdtdMode": str(sensor_design_fdtd_request.get("mode", "")),
+    "fdtdCase": str(sensor_design_fdtd_request.get("caseName", "")),
+    "fdtdLutSource": str(sensor_design_fdtd_request.get("lutSource", "")),
+    "crosstalkStrength": safe_float(sensor_design_fdtd_request.get("crosstalkStrength", 0.0), 0.0),
+    "tcadEnabled": bool(sensor_design_tcad_request.get("enabled", False)),
+    "tcadMode": str(sensor_design_tcad_request.get("mode", "")),
+    "tcadCase": str(sensor_design_tcad_request.get("caseName", "")),
+    "evidencePolicy": str(sensor_design_request.get("evidencePolicy", "labelProxy")),
+    "provenance": "FDTD/TCAD proxy attachment is applied to the CameraE2E sensor path when enabled; product-grade evidence requires passing accuracy gates.",
+}
 
 metrics_payload = {}
 if run_scene_pipeline and srgb.size:
@@ -3358,6 +3618,7 @@ result = {
         "offAxisIllumination": off_axis_summary,
         "resolution": resolution_summary,
         "fovLedger": fov_ledger_summary,
+        "sensorDesign": sensor_design_summary,
     },
     "metrics": metrics_payload,
     "artifacts": {

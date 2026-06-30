@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560">
+<rect width="100%" height="100%" rx="10" fill="#07131f"/>
+<text x="28" y="34" fill="#e2e8f0" font-family="Inter, Arial" font-size="18" font-weight="700">Samsung S5KHP3SP_CIS (DEF-2304-807)</text>
+<text x="28" y="56" fill="#94a3b8" font-family="Inter, Arial" font-size="12">2 x 2 pixels, uniform_green, split=quad</text>
+<rect x="49.62" y="281.62" width="228.77" height="228.77" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="281.62" y="281.62" width="228.77" height="228.77" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="49.62" y="49.62" width="228.77" height="228.77" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="281.62" y="49.62" width="228.77" height="228.77" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="54.38" y="54.38" width="451.24" height="451.24" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="280.00" y="280.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">qpd_2x2_ocl</text>
+<text x="28" y="532" fill="#94a3b8" font-family="Inter, Arial" font-size="12">Footprint preview from parametric CAD source; open model.step/model.brep in FreeCAD for 3D review.</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560">
+<rect width="100%" height="100%" rx="10" fill="#07131f"/>
+<text x="28" y="34" fill="#e2e8f0" font-family="Inter, Arial" font-size="18" font-weight="700">Sony IMX309AQJ (DEF-1712-801)</text>
+<text x="28" y="56" fill="#94a3b8" font-family="Inter, Arial" font-size="12">3 x 3 pixels, bayer, split=none</text>
+<rect x="48.62" y="357.95" width="153.44" height="153.44" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="203.28" y="357.95" width="153.44" height="153.44" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="357.95" y="357.95" width="153.44" height="153.44" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="48.62" y="203.28" width="153.44" height="153.44" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="203.28" y="203.28" width="153.44" height="153.44" rx="3" fill="#3b82f6" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="357.95" y="203.28" width="153.44" height="153.44" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="48.62" y="48.62" width="153.44" height="153.44" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="203.28" y="48.62" width="153.44" height="153.44" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="357.95" y="48.62" width="153.44" height="153.44" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="50.11" y="359.44" width="150.45" height="150.45" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="125.33" y="434.67" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_0_0</text>
+<rect x="204.78" y="359.44" width="150.45" height="150.45" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="280.00" y="434.67" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_1_0</text>
+<rect x="359.44" y="359.44" width="150.45" height="150.45" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="434.67" y="434.67" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_2_0</text>
+<rect x="50.11" y="204.78" width="150.45" height="150.45" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="125.33" y="280.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_0_1</text>
+<rect x="204.78" y="204.78" width="150.45" height="150.45" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="280.00" y="280.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_1_1</text>
+<rect x="359.44" y="204.78" width="150.45" height="150.45" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="434.67" y="280.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_2_1</text>
+<rect x="50.11" y="50.11" width="150.45" height="150.45" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="125.33" y="125.33" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_0_2</text>
+<rect x="204.78" y="50.11" width="150.45" height="150.45" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="280.00" y="125.33" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_1_2</text>
+<rect x="359.44" y="50.11" width="150.45" height="150.45" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="434.67" y="125.33" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_2_2</text>
+<text x="28" y="532" fill="#94a3b8" font-family="Inter, Arial" font-size="12">Footprint preview from parametric CAD source; open model.step/model.brep in FreeCAD for 3D review.</text>
+</svg>

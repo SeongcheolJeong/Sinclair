@@ -67,6 +67,7 @@ import {
   radarRcsAssetUsagePolicy,
 } from "./data/radarRcsAssets";
 import {
+  createCameraSensorDesignJob,
   getCameraE2EAssets,
   getCameraE2EDefaultEvaluationResult,
   getCameraE2EDefaultPipelineResult,
@@ -85,6 +86,7 @@ import {
   listScenarios,
   listTemplates,
   listWorkspaces,
+  getCameraSensorDesignJob,
   runCameraE2ESimulation,
   runRadarSimSimulation,
 } from "./services/platform";
@@ -94,6 +96,8 @@ import type {
   CameraE2EIntegration,
   CameraE2EEvidenceImage,
   CameraE2EPipelineStage,
+  CameraSensorDesignJob,
+  CameraSensorDesignOclMode,
   CameraSimulationRequest,
   CameraSimulationResult,
   CameraStaticChart,
@@ -149,6 +153,7 @@ const defaultCameraSimulationRequest: CameraSimulationRequest = {
     sensorType: "default",
     sensorVariant: "",
     colorFilterAsset: "",
+    imageSensorDbAsset: "",
   },
   scene: {
     geometryMode: "angularFov",
@@ -199,6 +204,45 @@ const defaultCameraSimulationRequest: CameraSimulationRequest = {
     qeScale: 1,
     bitDepth: 12,
   },
+  sensorDesign: {
+    enabled: true,
+    runPolicy: "useCache",
+    evidencePolicy: "labelProxy",
+    evidenceMode: "compare",
+    stackPreset: "bsiDtiDefault",
+    microlens: {
+      oclMode: "2x2",
+      compensation: "compensated",
+      refractiveIndex: 1.52,
+      dtiEnabled: true,
+      dtiWallWidthUm: 0.08,
+      apertureFillFactor: 0.82,
+      spotSigmaUm: 0.32,
+    },
+    fdtd: {
+      lutSource: "/Users/seongcheoljeong/FDTD/runs/supercell_lut_ocl_2x2_smoke/camera_lut.json",
+      mode: "qe+field+crosstalk",
+      caseName: "edge20x_ocl",
+      craDeg: 20,
+      fieldHeightDeg: 20,
+      crosstalkStrength: 0.25,
+    },
+    tcad: {
+      enabled: true,
+      dbSource: "/Users/seongcheoljeong/FDTD",
+      caseName: "edge20x",
+      mode: "collection",
+      accuracyGate: "warnOnly",
+    },
+    pixelStackOverrides: {
+      pixelPitchUm: 1.4,
+      cfaThicknessUm: 0.45,
+      siliconThicknessUm: 2.8,
+      microlensHeightUm: 0.35,
+      microlensOffsetUm: 0.04,
+      materialProfile: "measured nk + smoke stack",
+    },
+  },
   isp: {
     demosaicMethod: "bilinear",
     sensorConversionMethod: "mcc optimized",
@@ -233,6 +277,49 @@ const defaultCameraSimulationRequest: CameraSimulationRequest = {
     nmsThreshold: 0.5,
   },
 };
+
+const sensorDesignLutPresets = [
+  {
+    id: "ocl2x2Cra20",
+    label: "2x2 OCL CRA20 smoke LUT",
+    lutSource: "/Users/seongcheoljeong/FDTD/runs/supercell_lut_ocl_2x2_smoke/camera_lut.json",
+    caseName: "edge20x_ocl",
+    oclMode: "2x2",
+    craDegs: [0, 20],
+    cases: ["center", "edge20x_ocl", "edge20x_uncomp"],
+    evidence: "FDTD smoke LUT with center and CRA20 compensated/uncompensated cases.",
+  },
+  {
+    id: "ocl2x2Volume",
+    label: "2x2 OCL volume smoke LUT",
+    lutSource: "/Users/seongcheoljeong/FDTD/runs/supercell_lut_ocl_2x2_volume_smoke/camera_lut.json",
+    caseName: "center",
+    oclMode: "2x2",
+    craDegs: [0],
+    cases: ["center"],
+    evidence: "Volume smoke LUT; center case only, so CRA20 is preview-only unless rerun.",
+  },
+  {
+    id: "ocl3x3Cra20",
+    label: "3x3 OCL CRA20 smoke LUT",
+    lutSource: "/Users/seongcheoljeong/FDTD/runs/supercell_lut_ocl_3x3_smoke/camera_lut.json",
+    caseName: "edge20x_ocl",
+    oclMode: "3x3",
+    craDegs: [0, 20],
+    cases: ["center", "edge20x_ocl", "edge20x_uncomp"],
+    evidence: "3x3 OCL smoke LUT with CRA20 cases.",
+  },
+  {
+    id: "craResponse",
+    label: "CRA response reference LUT",
+    lutSource: "/Users/seongcheoljeong/FDTD/runs/cra_response_lut/cra_response_lut.json",
+    caseName: "edge20_comp",
+    oclMode: "1x1",
+    craDegs: [0, 20],
+    cases: ["center", "edge20_comp", "edge20_uncomp"],
+    evidence: "CRA response reference; useful for relative-illumination sanity, not a 2x2 OCL supercell.",
+  },
+];
 
 type CameraDrivingSceneProfile = {
   sceneType: CameraSimulationRequest["scene"]["type"];
@@ -599,6 +686,185 @@ function formatDeg(value: number | null | undefined) {
 
 function formatMm(value: number | null | undefined) {
   return typeof value === "number" && Number.isFinite(value) ? `${value.toFixed(4)} mm` : "-";
+}
+
+function clampNumber(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function formatPercentValue(value: number) {
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+function selectedSensorDesignLutPreset(request: CameraSimulationRequest["sensorDesign"]) {
+  return sensorDesignLutPresets.find((preset) => preset.lutSource === request?.fdtd.lutSource);
+}
+
+function buildSensorDesignPreview(request: NonNullable<CameraSimulationRequest["sensorDesign"]>) {
+  const stack = request.pixelStackOverrides ?? {};
+  const microlens = request.microlens ?? defaultCameraSimulationRequest.sensorDesign!.microlens!;
+  const pixelPitchUm = stack.pixelPitchUm ?? 1.4;
+  const cfaThicknessUm = stack.cfaThicknessUm ?? 0.45;
+  const microlensHeightUm = stack.microlensHeightUm ?? 0.35;
+  const craRad = (request.fdtd.craDeg * Math.PI) / 180;
+  const stackOpticalDepthUm = microlensHeightUm + cfaThicknessUm + 0.35;
+  const incidentShiftUm = Math.tan(craRad) * stackOpticalDepthUm;
+  const autoCompensationUm =
+    microlens.compensation === "compensated"
+      ? Math.min(pixelPitchUm * 0.45, incidentShiftUm * 0.75)
+      : microlens.compensation === "custom"
+        ? stack.microlensOffsetUm ?? 0
+        : 0;
+  const residualShiftUm = incidentShiftUm - autoCompensationUm;
+  const sigmaUm = Math.max(0.05, microlens.spotSigmaUm);
+  const centers = [
+    { id: "TL", x: -pixelPitchUm / 2, y: -pixelPitchUm / 2 },
+    { id: "TR", x: pixelPitchUm / 2, y: -pixelPitchUm / 2 },
+    { id: "BL", x: -pixelPitchUm / 2, y: pixelPitchUm / 2 },
+    { id: "BR", x: pixelPitchUm / 2, y: pixelPitchUm / 2 },
+  ];
+  const rawWeights = centers.map((center) =>
+    Math.exp(-((center.x - residualShiftUm) ** 2 + center.y ** 2) / (2 * sigmaUm ** 2))
+  );
+  const weightTotal = rawWeights.reduce((sum, value) => sum + value, 0) || 1;
+  const energy = rawWeights.map((value) => value / weightTotal);
+  const dtiIsolation = microlens.dtiEnabled
+    ? clampNumber(0.72 + microlens.dtiWallWidthUm / Math.max(pixelPitchUm, 0.1) * 2.4, 0.72, 0.95)
+    : 0.58;
+  const leakage = clampNumber((1 - dtiIsolation) * (0.55 + Math.abs(residualShiftUm) / Math.max(pixelPitchUm, 0.1)), 0.02, 0.42);
+  const dtiAperturePenalty = microlens.dtiEnabled
+    ? clampNumber(1 - microlens.dtiWallWidthUm / Math.max(pixelPitchUm, 0.1) * 0.28, 0.78, 1)
+    : 1;
+  const apertureFactor = clampNumber(microlens.apertureFillFactor, 0.35, 1);
+  const materialGain = clampNumber(0.94 + (microlens.refractiveIndex - 1.45) * 0.18 + microlensHeightUm * 0.04, 0.78, 1.08);
+  const compensationPenalty = clampNumber(1 - Math.abs(residualShiftUm) / Math.max(pixelPitchUm, 0.1) * 0.2, 0.7, 1);
+  const cos4 = Math.cos(craRad) ** 4;
+  const microlensCoupling = clampNumber(materialGain * compensationPenalty, 0.55, 1.08);
+  const relativeIllumination = clampNumber(cos4 * microlensCoupling * apertureFactor * dtiAperturePenalty, 0, 1.1);
+  const selectedPreset = selectedSensorDesignLutPreset(request);
+  const presetOclMatches = selectedPreset ? selectedPreset.oclMode === microlens.oclMode : false;
+  const presetCraMatches = selectedPreset ? selectedPreset.craDegs.includes(request.fdtd.craDeg) : false;
+  const presetCaseMatches = selectedPreset ? selectedPreset.cases.includes(request.fdtd.caseName) : false;
+  const fdtdMatchStatus =
+    !selectedPreset
+      ? "custom source"
+      : presetOclMatches && presetCraMatches && presetCaseMatches
+        ? "matched"
+        : "mismatch";
+
+  return {
+    stackOpticalDepthUm,
+    incidentShiftUm,
+    autoCompensationUm,
+    residualShiftUm,
+    cos4,
+    microlensCoupling,
+    relativeIllumination,
+    leakage,
+    dtiIsolation,
+    energyGrid: [
+      [
+        { id: "TL", value: energy[0] },
+        { id: "TR", value: energy[1] },
+      ],
+      [
+        { id: "BL", value: energy[2] },
+        { id: "BR", value: energy[3] },
+      ],
+    ],
+    selectedPreset,
+    fdtdMatchStatus,
+    presetOclMatches,
+    presetCraMatches,
+    presetCaseMatches,
+    formula:
+      "Relative illumination ~= cos^4(CRA) x microlens coupling(n, height, residual shift) x aperture/DTI penalty",
+  };
+}
+
+function cameraAssetMetadataNumber(asset: CameraE2EAssetOption | undefined, key: string) {
+  const value = asset?.metadata?.[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function cameraAssetMetadataString(asset: CameraE2EAssetOption | undefined, key: string) {
+  const value = asset?.metadata?.[key];
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+function cameraAssetMetadataStringList(asset: CameraE2EAssetOption | undefined, key: string) {
+  const value = asset?.metadata?.[key];
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && Boolean(item.trim())) : [];
+}
+
+function cameraAssetMetadataNumberList(asset: CameraE2EAssetOption | undefined, key: string) {
+  const value = asset?.metadata?.[key];
+  return Array.isArray(value) ? value.filter((item): item is number => typeof item === "number" && Number.isFinite(item)) : [];
+}
+
+function formatMetadataNumberList(values: number[], unit = "", maxItems = 6) {
+  if (!values.length) {
+    return "-";
+  }
+  const formatted = values
+    .slice(0, maxItems)
+    .map((value) => (Number.isInteger(value) ? value.toFixed(0) : value.toFixed(1)))
+    .join(", ");
+  return `${formatted}${values.length > maxItems ? ", ..." : ""}${unit ? ` ${unit}` : ""}`;
+}
+
+function imageSensorDbIsMonochrome(asset: CameraE2EAssetOption | undefined) {
+  const cfa = (cameraAssetMetadataString(asset, "cfaPattern") ?? "").toLowerCase();
+  const spectralMode = (cameraAssetMetadataString(asset, "spectralMode") ?? "").toLowerCase();
+  return cfa.includes("mono") || spectralMode.includes("mono");
+}
+
+function imageSensorDbSpectralFallback(asset: CameraE2EAssetOption | undefined) {
+  return imageSensorDbIsMonochrome(asset) ? "ImageSensorDB monochrome clear-filter/QE proxy stack" : "ImageSensorDB CFA n/k stack";
+}
+
+function imageSensorDbFdtdCase(asset: CameraE2EAssetOption | undefined, fallback = "center_20") {
+  const angles = cameraAssetMetadataNumberList(asset, "fdtdCraAnglesDeg");
+  if (angles.some((angle) => Math.abs(angle - 20) < 0.5)) {
+    return "center_20";
+  }
+  if (angles.some((angle) => Math.abs(angle - 30) < 0.5)) {
+    return "center_30";
+  }
+  return fallback;
+}
+
+function imageSensorDbFdtdCraDeg(asset: CameraE2EAssetOption | undefined, fallback = 20) {
+  const angles = cameraAssetMetadataNumberList(asset, "fdtdCraAnglesDeg");
+  const preferred = [20, 30, 10, 0];
+  for (const target of preferred) {
+    const match = angles.find((angle) => Math.abs(angle - target) < 0.5);
+    if (match !== undefined) {
+      return target;
+    }
+  }
+  return angles.find((angle) => angle > 0) ?? angles[0] ?? fallback;
+}
+
+function imageSensorDbSensorConstructor(asset: CameraE2EAssetOption | undefined) {
+  const cfa = (cameraAssetMetadataString(asset, "cfaPattern") ?? "").toLowerCase();
+  const spectralSource = (cameraAssetMetadataString(asset, "spectralSource") ?? "").toLowerCase();
+  if (cfa.includes("mono")) {
+    return { sensorType: "monochrome", sensorVariant: "" };
+  }
+  if (cfa.includes("grbg")) {
+    return { sensorType: "bayer-grbg", sensorVariant: "" };
+  }
+  if (cfa.includes("gbrg")) {
+    return { sensorType: "bayer-gbrg", sensorVariant: "" };
+  }
+  if (cfa.includes("bggr")) {
+    return { sensorType: "bayer-bggr", sensorVariant: "" };
+  }
+  if (cfa.includes("rggb") || cfa.includes("bayer") || spectralSource.includes("cfa")) {
+    return { sensorType: "bayer-rggb", sensorVariant: "" };
+  }
+  return null;
 }
 
 const topAttention = [
@@ -1317,6 +1583,10 @@ function CameraDesignValidationWorkbench({
   const [stackResult, setStackResult] = useState<CameraSimulationResult | null>(null);
   const [stackStatus, setStackStatus] = useState<CameraRunStatus>("idle");
   const [stackError, setStackError] = useState<string | null>(null);
+  const [sensorDesignResult, setSensorDesignResult] = useState<CameraSimulationResult | null>(null);
+  const [sensorDesignStatus, setSensorDesignStatus] = useState<CameraRunStatus>("idle");
+  const [sensorDesignError, setSensorDesignError] = useState<string | null>(null);
+  const [sensorDesignJob, setSensorDesignJob] = useState<CameraSensorDesignJob | null>(null);
   const [evaluationResult, setEvaluationResult] = useState<CameraSimulationResult | null>(null);
   const [evaluationStatus, setEvaluationStatus] = useState<CameraRunStatus>("idle");
   const [evaluationError, setEvaluationError] = useState<string | null>(null);
@@ -1402,10 +1672,69 @@ function CameraDesignValidationWorkbench({
     }
   };
 
+  const runSensorDesignJob = async () => {
+    const request: CameraSimulationRequest = {
+      ...simulationRequest,
+      runMode: "stackCharacterization",
+      runId: `cam-sensorDesign-${Date.now()}`,
+      sensorDesign: {
+        ...defaultCameraSimulationRequest.sensorDesign!,
+        ...simulationRequest.sensorDesign,
+        fdtd: {
+          ...defaultCameraSimulationRequest.sensorDesign!.fdtd,
+          ...simulationRequest.sensorDesign?.fdtd,
+        },
+        tcad: {
+          ...defaultCameraSimulationRequest.sensorDesign!.tcad,
+          ...simulationRequest.sensorDesign?.tcad,
+        },
+        pixelStackOverrides: {
+          ...defaultCameraSimulationRequest.sensorDesign!.pixelStackOverrides,
+          ...simulationRequest.sensorDesign?.pixelStackOverrides,
+        },
+      },
+    };
+    setSensorDesignStatus("running");
+    setSensorDesignError(null);
+    try {
+      const started = await createCameraSensorDesignJob(request);
+      setSensorDesignJob(started);
+      if (started.status === "completed" && started.result) {
+        setSensorDesignResult({ ...started.result, resultOrigin: "liveRun" });
+        setSensorDesignStatus("completed");
+        return;
+      }
+      for (let attempt = 0; attempt < 240; attempt += 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, 1000));
+        const current = await getCameraSensorDesignJob(started.jobId);
+        setSensorDesignJob(current);
+        if (current.status === "completed" && current.result) {
+          setSensorDesignResult({ ...current.result, resultOrigin: "liveRun" });
+          setSensorDesignStatus("completed");
+          return;
+        }
+        if (current.status === "failed") {
+          setSensorDesignError(current.error ?? current.message ?? "Sensor design job failed");
+          setSensorDesignStatus("failed");
+          return;
+        }
+      }
+      setSensorDesignError("Sensor design job did not finish within the polling window.");
+      setSensorDesignStatus("failed");
+    } catch (error) {
+      setSensorDesignError(error instanceof Error ? error.message : String(error));
+      setSensorDesignStatus("failed");
+    }
+  };
+
   return (
     <div className="space-y-5">
       <CameraE2ELiveSimulationPanel
         request={simulationRequest}
+        sensorDesignResult={sensorDesignResult}
+        sensorDesignStatus={sensorDesignStatus}
+        sensorDesignError={sensorDesignError}
+        sensorDesignJob={sensorDesignJob}
         stackResult={stackResult}
         stackStatus={stackStatus}
         stackError={stackError}
@@ -1418,6 +1747,7 @@ function CameraDesignValidationWorkbench({
         assets={cameraE2EAssets}
         characterization={cameraModel.characterization}
         setRequest={setSimulationRequest}
+        onRunSensorDesign={runSensorDesignJob}
         onRunStack={() => runLiveSimulation("stackCharacterization")}
         onRunEvaluation={() => runLiveSimulation("cameraEvaluation")}
         onRunPipeline={() => runLiveSimulation("scenePipeline")}
@@ -1623,6 +1953,10 @@ function CameraAdvancedReferencePanel({
 
 function CameraE2ELiveSimulationPanel({
   request,
+  sensorDesignResult,
+  sensorDesignStatus,
+  sensorDesignError,
+  sensorDesignJob,
   stackResult,
   stackStatus,
   stackError,
@@ -1635,11 +1969,16 @@ function CameraE2ELiveSimulationPanel({
   assets,
   characterization,
   setRequest,
+  onRunSensorDesign,
   onRunStack,
   onRunEvaluation,
   onRunPipeline,
 }: {
   request: CameraSimulationRequest;
+  sensorDesignResult: CameraSimulationResult | null;
+  sensorDesignStatus: CameraRunStatus;
+  sensorDesignError: string | null;
+  sensorDesignJob: CameraSensorDesignJob | null;
   stackResult: CameraSimulationResult | null;
   stackStatus: CameraRunStatus;
   stackError: string | null;
@@ -1652,6 +1991,7 @@ function CameraE2ELiveSimulationPanel({
   assets: CameraE2EAssetIndex | null;
   characterization: CameraWorkbenchModel["characterization"];
   setRequest: Dispatch<SetStateAction<CameraSimulationRequest>>;
+  onRunSensorDesign: () => void;
   onRunStack: () => void;
   onRunEvaluation: () => void;
   onRunPipeline: () => void;
@@ -1688,7 +2028,7 @@ function CameraE2ELiveSimulationPanel({
   const pipelineMatchesCurrentConfig =
     Boolean(pipelineResult?.request) && cameraSimulationRequestSignature(pipelineResult?.request) === cameraSimulationRequestSignature(request);
   const [openResults, setOpenResults] = useState({
-    stack: false,
+    sensorDesign: true,
     evaluation: false,
     pipeline: true,
   });
@@ -1696,10 +2036,15 @@ function CameraE2ELiveSimulationPanel({
     setOpenResults((current) => ({ ...current, [stage]: open }));
   };
   useEffect(() => {
-    if (stackStatus === "completed" || stackStatus === "failed") {
-      setOpenResults((current) => ({ ...current, stack: true }));
+    if (
+      sensorDesignStatus === "completed" ||
+      sensorDesignStatus === "failed" ||
+      stackStatus === "completed" ||
+      stackStatus === "failed"
+    ) {
+      setOpenResults((current) => ({ ...current, sensorDesign: true }));
     }
-  }, [stackStatus, stackResult?.runId, stackError]);
+  }, [sensorDesignStatus, sensorDesignResult?.runId, sensorDesignError, stackStatus, stackResult?.runId, stackError]);
   useEffect(() => {
     if (evaluationStatus === "completed" || evaluationStatus === "failed") {
       setOpenResults((current) => ({ ...current, evaluation: true }));
@@ -1712,6 +2057,8 @@ function CameraE2ELiveSimulationPanel({
   }, [pipelineStatus, pipelineResult?.runId, pipelineError]);
   const assetRequest = request.assets ?? defaultCameraSimulationRequest.assets!;
   const lensPhysicsRequest = request.lensPhysics ?? defaultCameraSimulationRequest.lensPhysics!;
+  const sensorDesignRequest = request.sensorDesign ?? defaultCameraSimulationRequest.sensorDesign!;
+  const sensorDesignPreview = useMemo(() => buildSensorDesignPreview(sensorDesignRequest), [sensorDesignRequest]);
   const calibrationRequest = request.calibration ?? {
     ...defaultCameraSimulationRequest.calibration!,
     principalPointX: request.sensor.cols / 2,
@@ -1721,8 +2068,13 @@ function CameraE2ELiveSimulationPanel({
   const raytraceLensAssets =
     assets?.lensAssets.filter((asset) => asset.kind === "raytraceOptics" && asset.testable) ?? [];
   const catalogLensAssets = assets?.lensAssets.filter((asset) => asset.kind === "catalogLens" && asset.testable) ?? [];
+  const lensDbAssets = assets?.lensAssets.filter((asset) => asset.kind === "lensDbEntry") ?? [];
   const sensorConstructorAssets =
     assets?.sensorAssets.filter((asset) => asset.kind === "sensorConstructor" && asset.testable) ?? [];
+  const imageSensorDbAssets =
+    assets?.sensorAssets.filter((asset) =>
+      ["imageSensorDbEntry", "sensorStackConfig", "tcadSensorDbEntry"].includes(asset.kind)
+    ) ?? [];
   const sensorReferenceAssets =
     assets?.sensorAssets.filter(
       (asset) =>
@@ -1734,10 +2086,57 @@ function CameraE2ELiveSimulationPanel({
     (asset) => asset.type === assetRequest.sensorType && (asset.variant ?? "") === (assetRequest.sensorVariant ?? "")
   );
   const selectedReferenceSensorAsset = sensorReferenceAssets.find((asset) => asset.path === assetRequest.colorFilterAsset);
+  const selectedImageSensorDbAsset = imageSensorDbAssets.find(
+    (asset) => asset.path === assetRequest.imageSensorDbAsset || asset.id === assetRequest.imageSensorDbAsset
+  );
+  useEffect(() => {
+    if (!assetRequest.imageSensorDbAsset) {
+      return;
+    }
+    const defaultCalibration = defaultCameraSimulationRequest.calibration!;
+    const calibration = request.calibration ?? defaultCalibration;
+    const hasLegacyDefaultPrincipalPoint =
+      Math.abs(calibration.principalPointX - defaultCalibration.principalPointX) < 1e-6 &&
+      Math.abs(calibration.principalPointY - defaultCalibration.principalPointY) < 1e-6;
+    if (!hasLegacyDefaultPrincipalPoint) {
+      return;
+    }
+    const centerX = request.sensor.cols / 2;
+    const centerY = request.sensor.rows / 2;
+    if (Math.abs(calibration.principalPointX - centerX) < 1e-6 && Math.abs(calibration.principalPointY - centerY) < 1e-6) {
+      return;
+    }
+    setRequest((current) => {
+      const currentCalibration = current.calibration ?? defaultCalibration;
+      const stillLegacyDefault =
+        Math.abs(currentCalibration.principalPointX - defaultCalibration.principalPointX) < 1e-6 &&
+        Math.abs(currentCalibration.principalPointY - defaultCalibration.principalPointY) < 1e-6;
+      if (!current.assets?.imageSensorDbAsset || !stillLegacyDefault) {
+        return current;
+      }
+      return {
+        ...current,
+        calibration: {
+          ...defaultCalibration,
+          ...currentCalibration,
+          principalPointX: current.sensor.cols / 2,
+          principalPointY: current.sensor.rows / 2,
+        },
+      };
+    });
+  }, [
+    assetRequest.imageSensorDbAsset,
+    request.calibration,
+    request.sensor.cols,
+    request.sensor.rows,
+    setRequest,
+  ]);
   const lensAssetPool =
     assetRequest.lensMode === "raytraceOptics"
       ? raytraceLensAssets
-      : assetRequest.lensMode === "catalogLens" || assetRequest.lensMode === "lensFileReference"
+      : assetRequest.lensMode === "lensDb"
+        ? lensDbAssets
+        : assetRequest.lensMode === "catalogLens" || assetRequest.lensMode === "lensFileReference"
         ? catalogLensAssets
         : [];
   const sensorSelectionValue = `${assetRequest.sensorType || "default"}::${assetRequest.sensorVariant ?? ""}`;
@@ -1745,11 +2144,14 @@ function CameraE2ELiveSimulationPanel({
     assetRequest.lensAsset &&
       (assetRequest.lensMode === "raytraceOptics" ||
         assetRequest.lensMode === "catalogLens" ||
+        assetRequest.lensMode === "lensDb" ||
         assetRequest.lensMode === "lensFileReference")
   );
   const lensResolutionPolicy =
     assetRequest.lensMode === "raytraceOptics" && assetRequest.lensAsset
       ? "Raytrace .mat owns geometry; numeric F-number, focal length, HFOV, and transmittance are locked."
+      : assetRequest.lensMode === "lensDb" && assetRequest.lensAsset
+        ? "LensDB entry owns focal/F-number/FOV identity and DB provenance; raytrace PSF applies only when a matched PSF asset is available."
       : (assetRequest.lensMode === "catalogLens" || assetRequest.lensMode === "lensFileReference") && assetRequest.lensAsset
         ? "Catalog lens sets focal/F-number/FOV approximation; numeric lens geometry is locked."
         : "Default optics uses numeric F-number, focal length, HFOV target, and transmittance.";
@@ -1791,12 +2193,21 @@ function CameraE2ELiveSimulationPanel({
             : "Uses the selected raytrace optics PSF grid. Only PSF angular sampling is sent to the runner.";
   const offAxisIlluminationPreview =
     assetRequest.lensMode === "raytraceOptics" && assetRequest.lensAsset
-      ? "Raytrace RI table"
+      ? "Raytrace relative-illumination table"
       : "Cos4 fall-off";
   const offAxisIlluminationDescription =
     assetRequest.lensMode === "raytraceOptics" && assetRequest.lensAsset
       ? "Selected raytrace optics owns relative illumination/vignetting. Cos4 is not assumed unless CameraE2E resolves the active off-axis method to cos4th."
       : "Generated, diffraction, wavefront, Gaussian proxy, and catalogue approximation paths use CameraE2E's optics off-axis method; default optics resolve to cos4th.";
+  const sensorCraDeg = sensorDesignRequest.fdtd.craDeg;
+  const sensorOclMode = sensorDesignRequest.microlens?.oclMode ?? "1x1";
+  const relativeIlluminationAuthorityBadge = selectedImageSensorDbAsset
+    ? "Lens + ImageSensorDB + CRA/OCL"
+    : "Lens + sensor CRA/OCL";
+  const relativeIlluminationCombinedPreview = `${offAxisIlluminationPreview} + CRA ${sensorCraDeg} deg -> ${formatPercentValue(
+    sensorDesignPreview.relativeIllumination
+  )} sensor preview`;
+  const relativeIlluminationCombinedDescription = `${offAxisIlluminationDescription} Sensor-side preview then applies CRA ${sensorCraDeg} deg, ${sensorOclMode} OCL/microlens coupling, DTI/aperture penalties, and selected ImageSensorDB stack metadata when available. Analyze Sensor Design replaces this proxy with FDTD/TCAD evidence.`;
   const raytracePsfMissingAsset =
     lensPhysicsRequest.mode === "raytracePsf" && !(assetRequest.lensMode === "raytraceOptics" && assetRequest.lensAsset);
   const fovAuthority = request.lens.fovAuthority ?? "physicalGeometry";
@@ -1924,17 +2335,116 @@ function CameraE2ELiveSimulationPanel({
       },
     }));
   };
-  const updateSensor = (field: Exclude<keyof CameraSimulationRequest["sensor"], "fitMode">, value: number) => {
-    setRequest((current) => ({
-      ...current,
-      sensor: { ...current.sensor, [field]: value },
-    }));
+  const updateSensor = (
+    field: Exclude<keyof CameraSimulationRequest["sensor"], "fitMode">,
+    value: number,
+    options: { recenterPrincipalPoint?: boolean } = {}
+  ) => {
+    setRequest((current) => {
+      const nextSensor = { ...current.sensor, [field]: value };
+      const currentCalibration = current.calibration ?? {
+        ...defaultCameraSimulationRequest.calibration!,
+        principalPointX: current.sensor.cols / 2,
+        principalPointY: current.sensor.rows / 2,
+      };
+      const wasCentered =
+        Math.abs(currentCalibration.principalPointX - current.sensor.cols / 2) < 1e-6 &&
+        Math.abs(currentCalibration.principalPointY - current.sensor.rows / 2) < 1e-6;
+      const shouldRecenter =
+        options.recenterPrincipalPoint || (wasCentered && (field === "cols" || field === "rows"));
+      return {
+        ...current,
+        sensor: nextSensor,
+        calibration: shouldRecenter
+          ? {
+              ...currentCalibration,
+              principalPointX: nextSensor.cols / 2,
+              principalPointY: nextSensor.rows / 2,
+            }
+          : currentCalibration,
+      };
+    });
   };
   const updateSensorFitMode = (value: NonNullable<CameraSimulationRequest["sensor"]["fitMode"]>) => {
     setRequest((current) => ({
       ...current,
       sensor: { ...current.sensor, fitMode: value },
     }));
+  };
+  const updateSensorDesign = (patch: Partial<NonNullable<CameraSimulationRequest["sensorDesign"]>>) => {
+    setRequest((current) => ({
+      ...current,
+      sensorDesign: {
+        ...defaultCameraSimulationRequest.sensorDesign!,
+        ...current.sensorDesign,
+        ...patch,
+        fdtd: {
+          ...defaultCameraSimulationRequest.sensorDesign!.fdtd,
+          ...current.sensorDesign?.fdtd,
+          ...patch.fdtd,
+        },
+        tcad: {
+          ...defaultCameraSimulationRequest.sensorDesign!.tcad,
+          ...current.sensorDesign?.tcad,
+          ...patch.tcad,
+        },
+        microlens: {
+          ...defaultCameraSimulationRequest.sensorDesign!.microlens!,
+          ...current.sensorDesign?.microlens,
+          ...patch.microlens,
+        } as NonNullable<NonNullable<CameraSimulationRequest["sensorDesign"]>["microlens"]>,
+        pixelStackOverrides: {
+          ...defaultCameraSimulationRequest.sensorDesign!.pixelStackOverrides,
+          ...current.sensorDesign?.pixelStackOverrides,
+          ...patch.pixelStackOverrides,
+        },
+      },
+    }));
+  };
+  const updateSensorDesignFdtd = (
+    field: keyof NonNullable<CameraSimulationRequest["sensorDesign"]>["fdtd"],
+    value: string | number
+  ) => {
+    updateSensorDesign({
+      fdtd: {
+        ...sensorDesignRequest.fdtd,
+        [field]: value,
+      },
+    });
+  };
+  const updateSensorDesignTcad = (
+    field: keyof NonNullable<CameraSimulationRequest["sensorDesign"]>["tcad"],
+    value: string | boolean
+  ) => {
+    updateSensorDesign({
+      tcad: {
+        ...sensorDesignRequest.tcad,
+        [field]: value,
+      },
+    });
+  };
+  const updateSensorDesignMicrolens = (
+    field: keyof NonNullable<NonNullable<CameraSimulationRequest["sensorDesign"]>["microlens"]>,
+    value: string | number | boolean
+  ) => {
+    updateSensorDesign({
+      microlens: {
+        ...defaultCameraSimulationRequest.sensorDesign!.microlens!,
+        ...sensorDesignRequest.microlens,
+        [field]: value,
+      },
+    });
+  };
+  const updatePixelStackOverride = (
+    field: keyof NonNullable<NonNullable<CameraSimulationRequest["sensorDesign"]>["pixelStackOverrides"]>,
+    value: string | number
+  ) => {
+    updateSensorDesign({
+      pixelStackOverrides: {
+        ...sensorDesignRequest.pixelStackOverrides,
+        [field]: value,
+      },
+    });
   };
   const updateIsp = (field: keyof CameraSimulationRequest["isp"], value: string | number | boolean) => {
     setRequest((current) => ({
@@ -1969,6 +2479,7 @@ function CameraE2ELiveSimulationPanel({
         sensorType: "default",
         sensorVariant: "",
         colorFilterAsset: "",
+        imageSensorDbAsset: "",
         ...current.assets,
         ...patch,
       };
@@ -1976,6 +2487,7 @@ function CameraE2ELiveSimulationPanel({
         nextAssets.lensAsset &&
           (nextAssets.lensMode === "raytraceOptics" ||
             nextAssets.lensMode === "catalogLens" ||
+            nextAssets.lensMode === "lensDb" ||
             nextAssets.lensMode === "lensFileReference")
       );
       const nextFovAuthority =
@@ -2022,7 +2534,9 @@ function CameraE2ELiveSimulationPanel({
                 <div className="flex flex-wrap gap-2">
                   <span className="code-chip">Base lens -&gt; Asset -&gt; Numeric overrides -&gt; Physics/PSF</span>
                   <span className="code-chip">{assets ? `${raytraceLensAssets.length} raytrace optics` : "assets missing"}</span>
-                  <span className="code-chip">{assets ? `${catalogLensAssets.length} catalog lenses` : "run asset sync"}</span>
+                  <span className="code-chip">
+                    {assets ? `${lensDbAssets.length} LensDB · ${imageSensorDbAssets.length} ImageSensorDB` : "run asset sync"}
+                  </span>
                 </div>
               </div>
               {!assets && (
@@ -2039,6 +2553,7 @@ function CameraE2ELiveSimulationPanel({
                   options={[
                     { value: "none", label: "Generated/default optics" },
                     { value: "raytraceOptics", label: "Raytrace optics .mat" },
+                    { value: "lensDb", label: "LensDB entry" },
                     { value: "catalogLens", label: "Lens catalog approximation" },
                   ]}
                   onChange={(value) =>
@@ -2056,7 +2571,7 @@ function CameraE2ELiveSimulationPanel({
                       value: "",
                       label: assetRequest.lensMode === "none" ? "No lens asset selected" : "Select asset",
                     },
-                    ...lensAssetPool.slice(0, 90).map((asset) => ({
+                    ...lensAssetPool.map((asset) => ({
                       value: asset.path ?? "",
                       label: `${asset.label} · ${asset.summary ?? asset.kind}`,
                     })),
@@ -2070,16 +2585,18 @@ function CameraE2ELiveSimulationPanel({
                 <div className="rounded-xl border border-white/10 bg-black/10 p-3 text-xs leading-5 text-slate-400">
                   <div className="mb-1 font-semibold text-white">Lens model behavior</div>
                   <div>
-                    Generated/default optics uses numeric lens controls. Catalog lenses own focal/F-number/FOV
-                    approximation. Raytrace optics .mat owns geometry plus PSF/aberration behavior.
+                    Generated/default optics uses numeric lens controls. LensDB entries carry patent surface, focal,
+                    F-number, FOV, and PSF availability metadata. Raytrace optics .mat owns geometry plus PSF/aberration
+                    behavior.
                   </div>
                 </div>
               </div>
 
               {isLensGeometryLocked && (
                 <div className="mt-3 rounded-xl border border-fusion/20 bg-fusion/10 p-3 text-xs leading-5 text-fusion">
-                  The selected lens asset owns focal length, F-number, FOV, transmittance, and PSF/aberration behavior.
-                  Numeric lens parameters are shown as reference/request metadata and are not applied as geometry overrides.
+                  The selected lens asset owns focal length, F-number, FOV, transmittance, and available PSF/aberration
+                  evidence. Numeric lens parameters are shown as reference/request metadata and are not applied as geometry
+                  overrides.
                 </div>
               )}
 
@@ -2216,157 +2733,179 @@ function CameraE2ELiveSimulationPanel({
                   </>
                 )}
               </div>
-              <div className="mt-3 rounded-xl border border-white/10 bg-black/10 p-3 text-xs leading-5 text-slate-400">
-                Only the controls shown for the selected source are applied. Catalog lens + proxy PSF is useful for
-                design exploration, but surface-based PSF behavior requires a raytrace optics .mat asset.
-              </div>
-              <div className="mt-3 rounded-xl border border-camera/20 bg-camera/10 p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                      Off-axis illumination / RI authority
-                    </div>
-                    <div className="mt-1 text-sm font-semibold text-white">{offAxisIlluminationPreview}</div>
-                  </div>
-                  <span className="status-badge bg-camera/15 text-camera">
-                    {assetRequest.lensMode === "raytraceOptics" && assetRequest.lensAsset ? "cos4 not assumed" : "cos4 default"}
-                  </span>
-                </div>
-                <div className="mt-2 text-xs leading-5 text-slate-300">{offAxisIlluminationDescription}</div>
-              </div>
-            </div>
+	              <div className="mt-3 rounded-xl border border-white/10 bg-black/10 p-3 text-xs leading-5 text-slate-400">
+	                Only the controls shown for the selected source are applied. LensDB/catalog lens + proxy PSF is useful
+	                for design exploration, but surface-based PSF behavior requires a raytrace optics asset or a LensDB entry
+	                with matched PSF evidence.
+	              </div>
+	            </div>
 
-            <div className="data-card lg:col-span-2">
-              <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="text-sm font-semibold text-white">Camera Module Calibration</div>
-                  <div className="mt-1 text-xs leading-5 text-slate-400">
-                    Principal point / optical center and OpenCV-style polynomial coefficients are tracked as module
-                    calibration metadata. Raytrace lens assets still own physical lens geometry when selected.
-                  </div>
-                </div>
-                <span className="code-chip">OC / K / D metadata</span>
-              </div>
-              <div className="grid gap-3 md:grid-cols-4">
-                <CameraLiveNumberField
-                  label="Principal X"
-                  value={calibrationRequest.principalPointX}
-                  min={0}
-                  max={request.sensor.cols}
-                  step={0.1}
-                  unit="px"
-                  onChange={(value) => updateCalibration("principalPointX", value)}
-                />
-                <CameraLiveNumberField
-                  label="Principal Y"
-                  value={calibrationRequest.principalPointY}
-                  min={0}
-                  max={request.sensor.rows}
-                  step={0.1}
-                  unit="px"
-                  onChange={(value) => updateCalibration("principalPointY", value)}
-                />
-                <CameraLiveNumberField
-                  label="Radial k1"
-                  value={calibrationRequest.radialK1}
-                  step={0.0001}
-                  onChange={(value) => updateCalibration("radialK1", value)}
-                />
-                <CameraLiveNumberField
-                  label="Radial k2"
-                  value={calibrationRequest.radialK2}
-                  step={0.0001}
-                  onChange={(value) => updateCalibration("radialK2", value)}
-                />
-                <CameraLiveNumberField
-                  label="Radial k3"
-                  value={calibrationRequest.radialK3}
-                  step={0.0001}
-                  onChange={(value) => updateCalibration("radialK3", value)}
-                />
-                <CameraLiveNumberField
-                  label="Tangential p1"
-                  value={calibrationRequest.tangentialP1}
-                  step={0.0001}
-                  onChange={(value) => updateCalibration("tangentialP1", value)}
-                />
-                <CameraLiveNumberField
-                  label="Tangential p2"
-                  value={calibrationRequest.tangentialP2}
-                  step={0.0001}
-                  onChange={(value) => updateCalibration("tangentialP2", value)}
-                />
-                <ConfigResolutionRow
-                  label="OC offset from center"
-                  value={`${Math.hypot(
-                    calibrationRequest.principalPointX - request.sensor.cols / 2,
-                    calibrationRequest.principalPointY - request.sensor.rows / 2,
-                  ).toFixed(2)} px`}
-                />
-              </div>
-              <div className="mt-3 rounded-xl border border-fusion/20 bg-fusion/10 p-3 text-xs leading-5 text-fusion">
-                These coefficients are included in Stack Characterization as calibration evidence. They do not override
-                the selected raytrace distortion table yet; if both exist, Sinclair shows both as separate authorities.
-              </div>
-            </div>
-
-            <div className="data-card lg:col-span-2">
+	            <div className="data-card lg:col-span-2">
               <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="text-sm font-semibold text-white">Sensor Model & Overrides</div>
                   <div className="mt-1 text-xs leading-5 text-slate-400">
-                    Base sensor model is loaded first, spectral/QE assets are applied second, and numeric controls override
-                    selected parameters last.
+                    Select ImageSensorDB to auto-resolve pixel pitch, CFA/base sensor, stack geometry, and CFA n/k
+                    spectral provenance. Without ImageSensorDB, choose the runtime base sensor and QE asset manually.
                   </div>
                 </div>
-                <span className="code-chip">Base model -&gt; Spectral/QE asset -&gt; Numeric overrides</span>
+                <span className="code-chip">
+                  {selectedImageSensorDbAsset
+                    ? "ImageSensorDB auto setup -> numeric overrides"
+                    : "Manual base sensor -> optional QE asset -> numeric overrides"}
+                </span>
               </div>
 
               <div className="grid gap-3 md:grid-cols-2">
                 <CameraLiveSelectField
-                  label="Base Sensor Model"
-                  value={sensorSelectionValue}
+                  label="ImageSensorDB Stack"
+                  value={assetRequest.imageSensorDbAsset ?? ""}
                   options={[
-                    ...sensorConstructorAssets.map((asset) => ({
-                      value: `${asset.type ?? "default"}::${asset.variant ?? ""}`,
-                      label: `${asset.label} · ${asset.summary ?? ""}`,
-                    })),
-                    ...(sensorConstructorAssets.length === 0
-                      ? [{ value: "default::", label: "Default Bayer GRBG" }]
-                      : []),
-                  ]}
-                  onChange={(value) => {
-                    const [sensorType, sensorVariant = ""] = value.split("::");
-                    updateAssets({ sensorType, sensorVariant });
-                  }}
-                />
-                <CameraLiveSelectField
-                  label="Spectral / QE Asset"
-                  value={assetRequest.colorFilterAsset ?? ""}
-                  options={[
-                    { value: "", label: "No spectral asset selected" },
-                    ...sensorReferenceAssets.slice(0, 90).map((asset) => ({
-                      value: asset.path ?? "",
+                    { value: "", label: "No ImageSensorDB stack selected" },
+                    ...imageSensorDbAssets.map((asset) => ({
+                      value: asset.path ?? asset.id,
                       label: `${asset.label} · ${asset.summary ?? asset.kind}`,
                     })),
                   ]}
-                  onChange={(value) => updateAssets({ colorFilterAsset: value })}
+                  onChange={(value) => {
+                    const selected = imageSensorDbAssets.find((asset) => asset.path === value || asset.id === value);
+                    const constructor = imageSensorDbSensorConstructor(selected);
+                    updateAssets({
+                      imageSensorDbAsset: value,
+                      colorFilterAsset: value ? "" : assetRequest.colorFilterAsset,
+                      ...(constructor ?? {}),
+                    });
+                    const pixelPitchUm = cameraAssetMetadataNumber(selected, "pixelPitchUm");
+                    const resolutionX = cameraAssetMetadataNumber(selected, "resolutionX");
+                    const resolutionY = cameraAssetMetadataNumber(selected, "resolutionY");
+                    const cfaThicknessUm = cameraAssetMetadataNumber(selected, "cfaThicknessUm");
+                    const activeSiThicknessUm = cameraAssetMetadataNumber(selected, "activeSiThicknessUm");
+                    const microlensHeightUm = cameraAssetMetadataNumber(selected, "microlensHeightUm");
+                    const stackConfig = cameraAssetMetadataString(selected, "stackConfig");
+                    const fdtdCraCameraLutSource = cameraAssetMetadataString(selected, "fdtdCraCameraLutSource");
+                    if (pixelPitchUm) {
+                      updateSensor("pixelSizeUm", pixelPitchUm);
+                    }
+	                    if (resolutionX) {
+	                      updateSensor("cols", Math.round(resolutionX), { recenterPrincipalPoint: true });
+	                    }
+	                    if (resolutionY) {
+	                      updateSensor("rows", Math.round(resolutionY), { recenterPrincipalPoint: true });
+	                    }
+                    updateSensorDesign({
+                      stackPreset: value ? "custom" : sensorDesignRequest.stackPreset,
+                      evidenceMode: fdtdCraCameraLutSource ? "fdtdEvidence" : sensorDesignRequest.evidenceMode,
+                      enabled: fdtdCraCameraLutSource ? true : sensorDesignRequest.enabled,
+                      fdtd: {
+                        ...sensorDesignRequest.fdtd,
+                        ...(fdtdCraCameraLutSource
+                          ? {
+                              lutSource: fdtdCraCameraLutSource,
+                              mode: "qe+field+crosstalk",
+                              caseName: imageSensorDbFdtdCase(selected, sensorDesignRequest.fdtd.caseName),
+                              craDeg: imageSensorDbFdtdCraDeg(selected, sensorDesignRequest.fdtd.craDeg),
+                            }
+                          : {}),
+                      },
+                      pixelStackOverrides: {
+                        ...sensorDesignRequest.pixelStackOverrides,
+                        ...(pixelPitchUm ? { pixelPitchUm } : {}),
+                        ...(cfaThicknessUm ? { cfaThicknessUm } : {}),
+                        ...(activeSiThicknessUm ? { siliconThicknessUm: activeSiThicknessUm } : {}),
+                        ...(microlensHeightUm ? { microlensHeightUm } : {}),
+                        ...(stackConfig ? { materialProfile: stackConfig } : {}),
+                      },
+                    });
+                  }}
                 />
-              </div>
+                {selectedImageSensorDbAsset ? (
+                  <div className="rounded-xl border border-camera/20 bg-camera/10 p-3 text-xs leading-5 text-slate-300">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-semibold text-white">Auto-resolved from ImageSensorDB</div>
+                      <span className="status-badge bg-camera/15 text-camera">no manual sensor/QE select needed</span>
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <ConfigResolutionRow
+                        label="Base sensor"
+                        value={selectedSensorAsset?.label ?? `${assetRequest.sensorType}${assetRequest.sensorVariant ? `:${assetRequest.sensorVariant}` : ""}`}
+                      />
+                      <ConfigResolutionRow
+                        label="Spectral source"
+	                        value={
+	                          cameraAssetMetadataString(selectedImageSensorDbAsset, "spectralSource") ??
+	                          imageSensorDbSpectralFallback(selectedImageSensorDbAsset)
+	                        }
+	                      />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <CameraLiveSelectField
+                      label="Base Sensor Model"
+                      value={sensorSelectionValue}
+                      options={[
+                        ...sensorConstructorAssets.map((asset) => ({
+                          value: `${asset.type ?? "default"}::${asset.variant ?? ""}`,
+                          label: `${asset.label} · ${asset.summary ?? ""}`,
+                        })),
+                        ...(sensorConstructorAssets.length === 0
+                          ? [{ value: "default::", label: "Default Bayer GRBG" }]
+                          : []),
+                      ]}
+                      onChange={(value) => {
+                        const [sensorType, sensorVariant = ""] = value.split("::");
+                        updateAssets({ sensorType, sensorVariant });
+                      }}
+                    />
+                    <CameraLiveSelectField
+                      label="Spectral / QE Asset"
+                      value={assetRequest.colorFilterAsset ?? ""}
+                      options={[
+                        { value: "", label: "No spectral asset selected" },
+                        ...sensorReferenceAssets.slice(0, 90).map((asset) => ({
+                          value: asset.path ?? "",
+                          label: `${asset.label} · ${asset.summary ?? asset.kind}`,
+                        })),
+                      ]}
+                      onChange={(value) => updateAssets({ colorFilterAsset: value })}
+                    />
+	                  </>
+	                )}
+	              </div>
 
-              <div className="mt-3 grid gap-2 md:grid-cols-2">
-                <CameraAssetSelectionSummary title="Base sensor" asset={selectedSensorAsset} fallback={assetRequest.sensorType} />
+              <ImageSensorDbVisualDossier
+                asset={selectedImageSensorDbAsset}
+                sensorDesignRequest={sensorDesignRequest}
+              />
+
+	              <div className="mt-3 grid gap-2 md:grid-cols-3">
+	                <CameraAssetSelectionSummary
+                  title="ImageSensorDB"
+                  asset={selectedImageSensorDbAsset}
+                  fallback={assetRequest.imageSensorDbAsset || "none"}
+                />
                 <CameraAssetSelectionSummary
-                  title="Spectral / QE asset"
+                  title={selectedImageSensorDbAsset ? "Auto base sensor" : "Base sensor"}
+                  asset={selectedSensorAsset}
+                  fallback={assetRequest.sensorType}
+                />
+                <CameraAssetSelectionSummary
+                  title={selectedImageSensorDbAsset ? "Auto spectral source" : "Spectral / QE source"}
                   asset={selectedReferenceSensorAsset}
-                  fallback={assetRequest.colorFilterAsset || "none"}
+                  fallback={
+	                    selectedImageSensorDbAsset
+	                      ? cameraAssetMetadataString(selectedImageSensorDbAsset, "spectralSource") ??
+	                        imageSensorDbSpectralFallback(selectedImageSensorDbAsset)
+	                      : assetRequest.colorFilterAsset || "none"
+	                  }
                 />
               </div>
 
               <div className="mt-4 rounded-xl border border-white/10 bg-black/10 p-3 text-xs leading-5 text-slate-400">
-                Full sensor model files may replace more behavior than a simple CFA/QE filter. Numeric controls below are
-                applied afterward, so they act as explicit overrides for resolution, pixel pitch, exposure, gain, noise,
-                QE scale, and bit depth.
+                ImageSensorDB entries auto-fill safe design fields: pixel pitch, known resolution, CFA/base sensor model,
+	                CFA/mono-filter thickness, silicon thickness, microlens height, and stack material profile. The spectral stack is
+	                design evidence, not a CameraE2E .mat QE asset; selecting a separate spectral/QE asset still
+                overrides runtime spectral response.
               </div>
 
               <div className="mt-4 mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
@@ -2444,22 +2983,481 @@ function CameraE2ELiveSimulationPanel({
                   step={0.05}
                   onChange={(value) => updateSensor("qeScale", value)}
                 />
-                <CameraLiveNumberField
-                  label="Bit depth"
-                  value={request.sensor.bitDepth}
-                  min={8}
-                  max={16}
+	                <CameraLiveNumberField
+	                  label="Bit depth"
+	                  value={request.sensor.bitDepth}
+	                  min={8}
+	                  max={16}
                   step={1}
                   onChange={(value) => updateSensor("bitDepth", value)}
+	                />
+	              </div>
+	            </div>
+
+	            <div className="data-card lg:col-span-2">
+	              <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+	                <div>
+	                  <div className="text-sm font-semibold text-white">Camera Module Calibration</div>
+	                  <div className="mt-1 text-xs leading-5 text-slate-400">
+	                    Principal point defaults to the active sensor center after ImageSensorDB or numeric resolution is
+	                    applied. OpenCV-style polynomial coefficients are tracked as module calibration metadata.
+	                  </div>
+	                </div>
+	                <span className="code-chip">OC / K / D after sensor</span>
+	              </div>
+	              <div className="grid gap-3 md:grid-cols-4">
+	                <CameraLiveNumberField
+	                  label="Principal X"
+	                  value={calibrationRequest.principalPointX}
+	                  min={0}
+	                  max={request.sensor.cols}
+	                  step={0.1}
+	                  unit="px"
+	                  onChange={(value) => updateCalibration("principalPointX", value)}
+	                />
+	                <CameraLiveNumberField
+	                  label="Principal Y"
+	                  value={calibrationRequest.principalPointY}
+	                  min={0}
+	                  max={request.sensor.rows}
+	                  step={0.1}
+	                  unit="px"
+	                  onChange={(value) => updateCalibration("principalPointY", value)}
+	                />
+	                <CameraLiveNumberField
+	                  label="Radial k1"
+	                  value={calibrationRequest.radialK1}
+	                  step={0.0001}
+	                  onChange={(value) => updateCalibration("radialK1", value)}
+	                />
+	                <CameraLiveNumberField
+	                  label="Radial k2"
+	                  value={calibrationRequest.radialK2}
+	                  step={0.0001}
+	                  onChange={(value) => updateCalibration("radialK2", value)}
+	                />
+	                <CameraLiveNumberField
+	                  label="Radial k3"
+	                  value={calibrationRequest.radialK3}
+	                  step={0.0001}
+	                  onChange={(value) => updateCalibration("radialK3", value)}
+	                />
+	                <CameraLiveNumberField
+	                  label="Tangential p1"
+	                  value={calibrationRequest.tangentialP1}
+	                  step={0.0001}
+	                  onChange={(value) => updateCalibration("tangentialP1", value)}
+	                />
+	                <CameraLiveNumberField
+	                  label="Tangential p2"
+	                  value={calibrationRequest.tangentialP2}
+	                  step={0.0001}
+	                  onChange={(value) => updateCalibration("tangentialP2", value)}
+	                />
+	                <ConfigResolutionRow
+	                  label="OC offset from center"
+	                  value={`${Math.hypot(
+	                    calibrationRequest.principalPointX - request.sensor.cols / 2,
+	                    calibrationRequest.principalPointY - request.sensor.rows / 2,
+	                  ).toFixed(2)} px`}
+	                />
+	              </div>
+	              <div className="mt-3 rounded-xl border border-fusion/20 bg-fusion/10 p-3 text-xs leading-5 text-fusion">
+	                These coefficients are included in Stack Characterization as calibration evidence. They do not override
+	                the selected raytrace distortion table yet; if both exist, Sinclair shows both as separate authorities.
+	              </div>
+	            </div>
+
+	            <div className="data-card lg:col-span-2">
+	              <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="text-sm font-semibold text-white">Sensor Design / FDTD / TCAD</div>
+                  <div className="mt-1 text-xs leading-5 text-slate-400">
+                    Pre-run sensor physics configuration. FDTD/TCAD/DevSim evidence is labeled as proxy/smoke until
+                    the accuracy gates pass with measured inputs.
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <span className="status-badge bg-fusion/15 text-fusion">Proxy</span>
+                  <span className="status-badge bg-fusion/15 text-fusion">Smoke LUT</span>
+                  <span className="status-badge bg-fusion/15 text-fusion">Product-grade unavailable</span>
+                </div>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <CameraLiveSelectField
+                  label="Evidence mode"
+                  value={sensorDesignRequest.evidenceMode ?? "compare"}
+                  options={[
+                    { value: "designPreview", label: "Option 1 · design preview" },
+                    { value: "fdtdEvidence", label: "Option 2 · FDTD/DevSim evidence" },
+                    { value: "compare", label: "Compare preview vs evidence" },
+                  ]}
+                  onChange={(value) =>
+                    updateSensorDesign({
+                      evidenceMode: value as NonNullable<CameraSimulationRequest["sensorDesign"]>["evidenceMode"],
+                    })
+                  }
+                />
+                <CameraLiveSelectField
+                  label="Base sensor stack"
+                  value={sensorDesignRequest.stackPreset ?? "bsiDtiDefault"}
+                  options={[
+                    { value: "bsiDtiDefault", label: "BSI + DTI design preset" },
+                    { value: "bsiNoDti", label: "BSI without DTI reference" },
+                    { value: "fsiReference", label: "FSI reference" },
+                    { value: "custom", label: "Custom stack override" },
+                  ]}
+                  onChange={(value) =>
+                    updateSensorDesign({
+                      stackPreset: value as NonNullable<CameraSimulationRequest["sensorDesign"]>["stackPreset"],
+                      microlens: {
+                        ...defaultCameraSimulationRequest.sensorDesign!.microlens!,
+                        ...sensorDesignRequest.microlens,
+                        dtiEnabled: value === "bsiDtiDefault" || value === "custom" ? sensorDesignRequest.microlens?.dtiEnabled ?? true : false,
+                      },
+                    })
+                  }
+                />
+                <CameraLiveSelectField
+                  label="Sensor design layer"
+                  value={sensorDesignRequest.enabled ? "true" : "false"}
+                  options={[
+                    { value: "true", label: "Attach FDTD/TCAD to CameraE2E sensor path" },
+                    { value: "false", label: "Baseline CameraE2E sensor only" },
+                  ]}
+                  onChange={(value) => updateSensorDesign({ enabled: value === "true" })}
+                />
+                <CameraLiveSelectField
+                  label="Run policy"
+                  value={sensorDesignRequest.runPolicy}
+                  options={[
+                    { value: "useCache", label: "Use cached result when config matches" },
+                    { value: "forceLive", label: "Force live FDTD/TCAD report run" },
+                  ]}
+                  onChange={(value) =>
+                    updateSensorDesign({
+                      runPolicy: value as NonNullable<CameraSimulationRequest["sensorDesign"]>["runPolicy"],
+                    })
+                  }
+                />
+                <CameraLiveSelectField
+                  label="Evidence policy"
+                  value={sensorDesignRequest.evidencePolicy}
+                  options={[
+                    { value: "labelProxy", label: "Label proxy/smoke evidence" },
+                    { value: "allowExperimental", label: "Experimental evidence review" },
+                  ]}
+                  onChange={(value) =>
+                    updateSensorDesign({
+                      evidencePolicy: value as NonNullable<CameraSimulationRequest["sensorDesign"]>["evidencePolicy"],
+                    })
+                  }
+                />
+                <CameraLiveSelectField
+                  label="FDTD source preset"
+                  value={sensorDesignPreview.selectedPreset?.id ?? "custom"}
+                  options={[
+                    ...sensorDesignLutPresets.map((preset) => ({ value: preset.id, label: preset.label })),
+                    { value: "custom", label: "Custom path" },
+                  ]}
+                  onChange={(value) => {
+                    const preset = sensorDesignLutPresets.find((item) => item.id === value);
+                    if (!preset) {
+                      return;
+                    }
+                    updateSensorDesign({
+                      fdtd: {
+                        ...sensorDesignRequest.fdtd,
+                        lutSource: preset.lutSource,
+                        caseName: preset.caseName,
+                        craDeg: preset.craDegs.includes(20) ? 20 : preset.craDegs[0],
+                      },
+                      microlens: {
+                        ...defaultCameraSimulationRequest.sensorDesign!.microlens!,
+                        ...sensorDesignRequest.microlens,
+                        oclMode: preset.oclMode as NonNullable<
+                          NonNullable<CameraSimulationRequest["sensorDesign"]>["microlens"]
+                        >["oclMode"],
+                      },
+                    });
+                  }}
+                />
+                <CameraLiveSelectField
+                  label="FDTD mode"
+                  value={sensorDesignRequest.fdtd.mode}
+                  options={[
+                    { value: "qe", label: "QE correction only" },
+                    { value: "field", label: "Field / CRA response" },
+                    { value: "crosstalk", label: "Crosstalk proxy only" },
+                    { value: "qe+field+crosstalk", label: "QE + field + crosstalk" },
+                  ]}
+                  onChange={(value) =>
+                    updateSensorDesignFdtd(
+                      "mode",
+                      value as NonNullable<CameraSimulationRequest["sensorDesign"]>["fdtd"]["mode"]
+                    )
+                  }
+                />
+                <CameraLiveTextField
+                  label="FDTD LUT source"
+                  value={sensorDesignRequest.fdtd.lutSource}
+                  onChange={(value) => updateSensorDesignFdtd("lutSource", value)}
+                />
+                <CameraLiveSelectField
+                  label="FDTD case"
+                  value={sensorDesignRequest.fdtd.caseName}
+                  options={[
+                    { value: "center", label: "center" },
+                    { value: "center_0", label: "center_0 · CRA 0 deg" },
+                    { value: "center_20", label: "center_20 · CRA 20 deg" },
+                    { value: "center_30", label: "center_30 · CRA 30 deg" },
+                    { value: "xedge_20", label: "xedge_20 · field x + CRA 20 deg" },
+                    { value: "zedge_20", label: "zedge_20 · field z + CRA 20 deg" },
+                    { value: "diag_20", label: "diag_20 · diagonal field + CRA 20 deg" },
+                    { value: "edge20x_ocl", label: "edge20x_ocl" },
+                    { value: "edge20x_uncomp", label: "edge20x_uncomp" },
+                    { value: "edge20x", label: "edge20x TCAD smoke" },
+                  ]}
+                  onChange={(value) => updateSensorDesignFdtd("caseName", value)}
+                />
+                <CameraLiveNumberField
+                  label="CRA angle"
+                  value={sensorDesignRequest.fdtd.craDeg}
+                  min={0}
+                  max={45}
+                  step={1}
+                  unit="deg"
+                  onChange={(value) => updateSensorDesignFdtd("craDeg", value)}
+                />
+                <CameraLiveNumberField
+                  label="Field height"
+                  value={sensorDesignRequest.fdtd.fieldHeightDeg}
+                  min={0}
+                  max={45}
+                  step={1}
+                  unit="deg"
+                  onChange={(value) => updateSensorDesignFdtd("fieldHeightDeg", value)}
+                />
+                <CameraLiveNumberField
+                  label="Crosstalk strength"
+                  value={sensorDesignRequest.fdtd.crosstalkStrength}
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  onChange={(value) => updateSensorDesignFdtd("crosstalkStrength", value)}
+                />
+                <CameraLiveSelectField
+                  label="OCL mode"
+                  value={sensorDesignRequest.microlens?.oclMode ?? "2x2"}
+                  options={[
+                    { value: "none", label: "No OCL" },
+                    { value: "1x1", label: "1x1 microlens" },
+                    { value: "2x2", label: "2x2 OCL supercell" },
+                    { value: "3x3", label: "3x3 OCL supercell" },
+                  ]}
+                  onChange={(value) =>
+                    updateSensorDesignMicrolens(
+                      "oclMode",
+                      value as NonNullable<NonNullable<CameraSimulationRequest["sensorDesign"]>["microlens"]>["oclMode"]
+                    )
+                  }
+                />
+                <CameraLiveSelectField
+                  label="OCL compensation"
+                  value={sensorDesignRequest.microlens?.compensation ?? "compensated"}
+                  options={[
+                    { value: "compensated", label: "Compensated for CRA" },
+                    { value: "none", label: "No compensation" },
+                    { value: "custom", label: "Use custom offset" },
+                  ]}
+                  onChange={(value) =>
+                    updateSensorDesignMicrolens(
+                      "compensation",
+                      value as NonNullable<
+                        NonNullable<CameraSimulationRequest["sensorDesign"]>["microlens"]
+                      >["compensation"]
+                    )
+                  }
+                />
+                <CameraLiveNumberField
+                  label="Microlens material n"
+                  value={sensorDesignRequest.microlens?.refractiveIndex ?? 1.52}
+                  min={1.0}
+                  max={2.2}
+                  step={0.01}
+                  onChange={(value) => updateSensorDesignMicrolens("refractiveIndex", value)}
+                />
+                <CameraLiveSelectField
+                  label="DTI"
+                  value={sensorDesignRequest.microlens?.dtiEnabled ? "true" : "false"}
+                  options={[
+                    { value: "true", label: "DTI present" },
+                    { value: "false", label: "No DTI reference" },
+                  ]}
+                  onChange={(value) => updateSensorDesignMicrolens("dtiEnabled", value === "true")}
+                />
+                <CameraLiveNumberField
+                  label="DTI wall"
+                  value={sensorDesignRequest.microlens?.dtiWallWidthUm ?? 0.08}
+                  min={0}
+                  max={0.5}
+                  step={0.01}
+                  unit="um"
+                  onChange={(value) => updateSensorDesignMicrolens("dtiWallWidthUm", value)}
+                />
+                <CameraLiveNumberField
+                  label="Aperture fill"
+                  value={sensorDesignRequest.microlens?.apertureFillFactor ?? 0.82}
+                  min={0.35}
+                  max={1}
+                  step={0.01}
+                  onChange={(value) => updateSensorDesignMicrolens("apertureFillFactor", value)}
+                />
+                <CameraLiveNumberField
+                  label="Spot sigma"
+                  value={sensorDesignRequest.microlens?.spotSigmaUm ?? 0.32}
+                  min={0.05}
+                  max={2}
+                  step={0.01}
+                  unit="um"
+                  onChange={(value) => updateSensorDesignMicrolens("spotSigmaUm", value)}
+                />
+                <CameraLiveSelectField
+                  label="TCAD / DevSim"
+                  value={sensorDesignRequest.tcad.enabled ? "true" : "false"}
+                  options={[
+                    { value: "true", label: "Attach TCAD collection evidence" },
+                    { value: "false", label: "FDTD optical layer only" },
+                  ]}
+                  onChange={(value) => updateSensorDesignTcad("enabled", value === "true")}
+                />
+                <CameraLiveTextField
+                  label="TCAD DB root"
+                  value={sensorDesignRequest.tcad.dbSource}
+                  onChange={(value) => updateSensorDesignTcad("dbSource", value)}
+                />
+                <CameraLiveSelectField
+                  label="TCAD mode"
+                  value={sensorDesignRequest.tcad.mode}
+                  options={[
+                    { value: "collection", label: "Collection efficiency" },
+                    { value: "splitPd", label: "Split-PD current balance" },
+                  ]}
+                  onChange={(value) =>
+                    updateSensorDesignTcad(
+                      "mode",
+                      value as NonNullable<CameraSimulationRequest["sensorDesign"]>["tcad"]["mode"]
+                    )
+                  }
+                />
+                <CameraLiveSelectField
+                  label="Accuracy gate"
+                  value={sensorDesignRequest.tcad.accuracyGate}
+                  options={[
+                    { value: "warnOnly", label: "Warn only" },
+                    { value: "required", label: "Required for release evidence" },
+                  ]}
+                  onChange={(value) =>
+                    updateSensorDesignTcad(
+                      "accuracyGate",
+                      value as NonNullable<CameraSimulationRequest["sensorDesign"]>["tcad"]["accuracyGate"]
+                    )
+                  }
                 />
               </div>
-            </div>
 
-            <div className="lg:col-span-2">
-              <CameraLiveReferenceCharacterization
+              <CameraSensorDesignPreviewPanel request={sensorDesignRequest} preview={sensorDesignPreview} />
+
+              <details className="mt-3 rounded-xl border border-white/10 bg-black/10 p-3">
+                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">
+                  Pixel stack preview / overrides
+                </summary>
+                <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+                  <CameraLiveNumberField
+                    label="Pixel pitch"
+                    value={sensorDesignRequest.pixelStackOverrides?.pixelPitchUm ?? 1.4}
+                    min={0.5}
+                    max={10}
+                    step={0.1}
+                    unit="um"
+                    onChange={(value) => updatePixelStackOverride("pixelPitchUm", value)}
+                  />
+                  <CameraLiveNumberField
+                    label="CFA thickness"
+                    value={sensorDesignRequest.pixelStackOverrides?.cfaThicknessUm ?? 0.45}
+                    min={0}
+                    max={5}
+                    step={0.05}
+                    unit="um"
+                    onChange={(value) => updatePixelStackOverride("cfaThicknessUm", value)}
+                  />
+                  <CameraLiveNumberField
+                    label="Si thickness"
+                    value={sensorDesignRequest.pixelStackOverrides?.siliconThicknessUm ?? 2.8}
+                    min={0.1}
+                    max={20}
+                    step={0.1}
+                    unit="um"
+                    onChange={(value) => updatePixelStackOverride("siliconThicknessUm", value)}
+                  />
+                  <CameraLiveNumberField
+                    label="Microlens height"
+                    value={sensorDesignRequest.pixelStackOverrides?.microlensHeightUm ?? 0.35}
+                    min={0}
+                    max={5}
+                    step={0.05}
+                    unit="um"
+                    onChange={(value) => updatePixelStackOverride("microlensHeightUm", value)}
+                  />
+                  <CameraLiveNumberField
+                    label="Microlens offset"
+                    value={sensorDesignRequest.pixelStackOverrides?.microlensOffsetUm ?? 0.04}
+                    min={-2}
+                    max={2}
+                    step={0.01}
+                    unit="um"
+                    onChange={(value) => updatePixelStackOverride("microlensOffsetUm", value)}
+                  />
+                  <CameraLiveTextField
+                    label="Material profile"
+                    value={sensorDesignRequest.pixelStackOverrides?.materialProfile ?? ""}
+                    onChange={(value) => updatePixelStackOverride("materialProfile", value)}
+                  />
+                </div>
+              </details>
+
+	              <div className="mt-3 rounded-xl border border-fusion/20 bg-fusion/10 p-3 text-xs leading-5 text-fusion">
+	                If the physics gate fails, Sinclair still shows the graph as engineering evidence, but it must not be used
+	                as release evidence. The selected sensor design is attached to CameraE2E validation and scene pipeline
+	                runs when enabled.
+	              </div>
+	            </div>
+
+	            <div className="data-card lg:col-span-2">
+	              <div className="flex flex-wrap items-start justify-between gap-3">
+	                <div>
+	                  <div className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+	                    Off-axis / CRA relative illumination authority
+	                  </div>
+	                  <div className="mt-1 text-sm font-semibold text-white">{relativeIlluminationCombinedPreview}</div>
+	                </div>
+	                <span className="status-badge bg-camera/15 text-camera">{relativeIlluminationAuthorityBadge}</span>
+	              </div>
+	              <div className="mt-3 grid gap-3 md:grid-cols-3">
+	                <ConfigResolutionRow label="Lens-side model" value={offAxisIlluminationPreview} />
+	                <ConfigResolutionRow label="Sensor CRA" value={`${sensorCraDeg} deg`} />
+	                <ConfigResolutionRow label="OCL / microlens" value={`${sensorOclMode} · ${sensorDesignRequest.microlens?.compensation ?? "none"}`} />
+	              </div>
+	              <div className="mt-3 text-xs leading-5 text-slate-300">{relativeIlluminationCombinedDescription}</div>
+	            </div>
+
+	            <div className="lg:col-span-2">
+	              <CameraLiveReferenceCharacterization
                 characterization={characterization}
                 selectedLensAsset={selectedLensAsset}
                 selectedSensorAsset={selectedSensorAsset}
+                selectedImageSensorDbAsset={selectedImageSensorDbAsset}
                 selectedReferenceSensorAsset={selectedReferenceSensorAsset}
                 psfSourceBadge={psfSourceBadge}
                 offAxisIlluminationPreview={offAxisIlluminationPreview}
@@ -2468,22 +3466,44 @@ function CameraE2ELiveSimulationPanel({
               <div className="mt-3 rounded-xl border border-camera/20 bg-camera/10 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-semibold text-white">1. Analyze Stack</div>
+                    <div className="text-sm font-semibold text-white">1. Analyze Sensor Design</div>
                     <div className="mt-1 text-xs leading-5 text-slate-300">
-                      Computes active sensor QE, lens DB / raytrace geometry, relative illumination, sensor stack RI,
-                      and calibration evidence before static chart validation or a selected scene.
+                      Runs FDTD/TCAD/DevSim sensor-design characterization as a background job, then keeps the
+                      selected stack evidence available before camera validation or scene pipeline runs.
                     </div>
                   </div>
-                  <button
-                    className="primary-button"
-                    type="button"
-                    onClick={onRunStack}
-                    disabled={stackStatus === "running"}
-                  >
-                    <Play size={16} />
-                    {stackStatus === "running" ? "Analyzing stack..." : "Analyze Stack"}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      className="secondary-button"
+                      type="button"
+                      onClick={onRunStack}
+                      disabled={stackStatus === "running"}
+                    >
+                      <Play size={16} />
+                      {stackStatus === "running" ? "Stack..." : "Analyze stack"}
+                    </button>
+                    <button
+                      className="primary-button"
+                      type="button"
+                      onClick={onRunSensorDesign}
+                      disabled={sensorDesignStatus === "running"}
+                    >
+                      <Play size={16} />
+                      {sensorDesignStatus === "running" ? "Analyzing sensor..." : "Analyze Sensor Design"}
+                    </button>
+                  </div>
                 </div>
+                {sensorDesignJob && (
+                  <div className="mt-3 rounded-xl border border-white/10 bg-black/10 p-3 text-xs leading-5 text-slate-400">
+                    Job <span className="font-semibold text-slate-200">{sensorDesignJob.jobId}</span> ·{" "}
+                    {sensorDesignJob.message ?? sensorDesignJob.status}
+                  </div>
+                )}
+                {sensorDesignError && (
+                  <div className="mt-3 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-xs leading-5 text-rose-200">
+                    {sensorDesignError}
+                  </div>
+                )}
                 {stackError && (
                   <div className="mt-3 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-xs leading-5 text-rose-200">
                     {stackError}
@@ -3065,7 +4085,7 @@ function CameraE2ELiveSimulationPanel({
                       {activeFovAuthority === "physicalGeometry" &&
                         "Scene width/height/distance define target angular extent; sensor active area and focal length define captured camera FOV."}
                       {activeFovAuthority === "lensAsset" &&
-                        "Raytrace/catalog lens asset owns optics geometry. Numeric lens fields become reference metadata."}
+                        "Raytrace, LensDB, or catalog lens asset owns optics geometry. Numeric lens fields become reference metadata."}
                       {activeFovAuthority === "numericOptics" &&
                         "HFOV is derived from active sensor width and focal length."}
                       {activeFovAuthority === "sceneTarget" &&
@@ -3116,11 +4136,13 @@ function CameraE2ELiveSimulationPanel({
             <div className="mb-3 text-sm font-semibold text-white">Run Output Stages</div>
             <div className="grid gap-2 md:grid-cols-3">
               <ConfigResolutionRow
-                label="1. Stack characterization"
+                label="1. Sensor design characterization"
                 value={
-                  stackResult
-                    ? `${stackStatus} · ${stackResult.elapsedMs ?? "-"}ms`
-                    : `${stackStatus} · QE / optics geometry / calibration`
+                  sensorDesignResult
+                    ? `${sensorDesignStatus} · ${sensorDesignResult.metrics?.sensorDesign?.source ?? "live"} · ${
+                        sensorDesignResult.metrics?.sensorDesign?.gateStatus ?? "gate"
+                      }`
+                    : `${sensorDesignStatus} · FDTD / TCAD / DevSim`
                 }
               />
               <ConfigResolutionRow
@@ -3161,29 +4183,46 @@ function CameraE2ELiveSimulationPanel({
           </div>
 
           <CameraResultAccordion
-            title="Stack Characterization Result"
+            title="1. Sensor Design Characterization"
             subtitle={
-              stackResult
-                ? `${stackResult.runId} · ${stackResult.elapsedMs ?? "-"}ms`
-                : "Analyze Stack computes QE, optics geometry / RI / PSF, sensor stack RI, and calibration metadata."
+              sensorDesignResult
+                ? `${sensorDesignResult.runId} · ${sensorDesignResult.metrics?.sensorDesign?.source ?? "live"} · gate ${
+                    sensorDesignResult.metrics?.sensorDesign?.gateStatus ?? "-"
+                  }`
+                : "Analyze Sensor Design computes FDTD response, TCAD generation maps, DevSim currents, and gate evidence."
             }
-            status={stackStatus}
-            open={openResults.stack}
-            onOpenChange={(open) => setResultOpen("stack", open)}
+            status={sensorDesignStatus === "idle" && stackStatus !== "idle" ? stackStatus : sensorDesignStatus}
+            open={openResults.sensorDesign}
+            onOpenChange={(open) => setResultOpen("sensorDesign", open)}
           >
+            <CameraSensorDesignResultPanel
+              result={sensorDesignResult}
+              status={sensorDesignStatus}
+              error={sensorDesignError}
+              job={sensorDesignJob}
+            />
             {stackResult?.metrics?.stackCharacterization ? (
-              <CameraStackCharacterizationReport
-                report={stackResult.metrics.stackCharacterization}
-                offAxisSummary={stackResult.summaries?.offAxisIllumination}
-                lensMode={assetRequest.lensMode}
-                selectedLensAsset={selectedLensAsset}
-              />
+              <details className="mt-3 rounded-xl border border-white/10 bg-black/10 p-3">
+                <summary className="cursor-pointer text-sm font-semibold text-white">
+                  CameraE2E selected-stack QE / relative illumination / PSF evidence
+                </summary>
+                <div className="mt-3">
+                  <CameraStackCharacterizationReport
+                    report={stackResult.metrics.stackCharacterization}
+                    offAxisSummary={stackResult.summaries?.offAxisIllumination}
+                    lensMode={assetRequest.lensMode}
+                    selectedLensAsset={selectedLensAsset}
+                  />
+                </div>
+              </details>
             ) : (
-              <CameraResultPlaceholder
-                status={stackStatus}
-                error={stackError}
-                text="No stack characterization result yet. Run Analyze Stack to compute active sensor QE, lens geometry / RI / PSF, sensor stack RI, and calibration evidence."
-              />
+              <div className="mt-3">
+                <CameraResultPlaceholder
+                  status={stackStatus}
+                  error={stackError}
+                  text="Optional stack evidence is not computed yet. Run Analyze stack to compute active sensor QE, lens geometry / relative illumination / PSF, sensor stack refractive index, and calibration metadata."
+                />
+              </div>
             )}
           </CameraResultAccordion>
 
@@ -3210,6 +4249,7 @@ function CameraE2ELiveSimulationPanel({
                 cacheKey={evaluationCacheKey}
                 selectedLensAsset={selectedLensAsset}
                 selectedSensorAsset={selectedSensorAsset}
+                selectedImageSensorDbAsset={selectedImageSensorDbAsset}
                 selectedReferenceSensorAsset={selectedReferenceSensorAsset}
                 psfSourceBadge={psfSourceBadge}
               />
@@ -3245,6 +4285,287 @@ function CameraE2ELiveSimulationPanel({
         </div>
       </div>
     </Panel>
+  );
+}
+
+function CameraSensorDesignResultPanel({
+  result,
+  status,
+  error,
+  job,
+}: {
+  result: CameraSimulationResult | null;
+  status: CameraRunStatus;
+  error: string | null;
+  job: CameraSensorDesignJob | null;
+}) {
+  const sensorDesign = result?.metrics?.sensorDesign;
+  const cacheKey = result ? `${result.runId}:${result.createdAt ?? ""}:${sensorDesign?.source ?? ""}` : "";
+  const gateClass =
+    sensorDesign?.gateStatus === "pass"
+      ? "bg-emerald-400/15 text-emerald-300"
+      : sensorDesign?.gateStatus === "fail"
+        ? "bg-rose-400/15 text-rose-200"
+        : "bg-fusion/15 text-fusion";
+
+  if (!sensorDesign) {
+    return (
+      <CameraResultPlaceholder
+        status={status}
+        error={error}
+        text={
+          job
+            ? `Sensor design job ${job.jobId} is ${job.status}.`
+            : "No sensor design result yet. Run Analyze Sensor Design to compute FDTD response, TCAD generation maps, DevSim currents, and physics gates."
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="rounded-xl border border-fusion/25 bg-fusion/10 p-3 text-xs leading-5 text-fusion">
+        <div className="mb-1 flex items-center gap-2 font-semibold text-white">
+          <AlertTriangle size={15} className="text-fusion" />
+          Sensor design evidence boundary
+        </div>
+        FDTD/TCAD/DevSim evidence is shown for design exploration. Current smoke/proxy artifacts are not production
+        validation evidence until measured profiles, convergence checks, and accuracy gates pass.
+      </div>
+
+      <div className="rounded-2xl border border-white/10 bg-black/15 p-4">
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="text-sm font-semibold text-white">FDTD / TCAD / DevSim Gate Summary</div>
+            <div className="mt-1 text-xs leading-5 text-slate-400">
+              {result.runId} · {sensorDesign.source} · {result.createdAt ?? "created"}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <span className={`status-badge ${gateClass}`}>gate {sensorDesign.gateStatus}</span>
+            {sensorDesign.evidenceBadges.map((badge) => (
+              <span key={badge} className="status-badge bg-fusion/15 text-fusion">
+                {badge}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {sensorDesign.summaryFacts.map((item) => (
+            <div key={`${item.label}-${item.value}`} className="rounded-lg border border-white/10 bg-black/10 px-3 py-2">
+              <div className="text-[11px] uppercase text-slate-500">{item.label}</div>
+              <div className="mt-1 text-xs font-semibold leading-5 text-slate-200">
+                {item.value}
+                {item.unit ? ` ${item.unit}` : ""}
+              </div>
+              {item.status && (
+                <div className="mt-1">
+                  <span className={`status-badge ${item.status === "pass" ? "bg-emerald-400/15 text-emerald-300" : item.status === "fail" ? "bg-rose-400/15 text-rose-200" : "bg-white/10 text-slate-300"}`}>
+                    {item.status}
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-3 xl:grid-cols-2">
+        {sensorDesign.figures.map((figure) => (
+          <div key={figure.key} className="overflow-hidden rounded-xl border border-white/10 bg-black/20">
+            <div className="border-b border-white/10 p-3">
+              <div className="text-sm font-semibold text-white">{figure.title}</div>
+              <div className="mt-1 text-xs leading-5 text-slate-400">{figure.description}</div>
+            </div>
+            <CameraLiveImage
+              title={figure.title}
+              artifact={figure}
+              cacheKey={cacheKey}
+              imageClassName="h-64 w-full object-contain"
+              fallbackClassName="flex h-64 flex-col items-center justify-center gap-2 p-4 text-center text-xs leading-5 text-slate-400"
+            />
+          </div>
+        ))}
+      </div>
+
+      {sensorDesign.warnings.length > 0 && (
+        <details className="rounded-xl border border-fusion/25 bg-fusion/10 p-3 text-xs leading-5 text-fusion">
+          <summary className="cursor-pointer text-sm font-semibold text-white">
+            Sensor design warnings / gate notes ({sensorDesign.warnings.length})
+          </summary>
+          <div className="mt-3 space-y-2">
+            {sensorDesign.warnings.slice(0, 18).map((note, index) => (
+              <div key={`${index}-${note}`} className="flex gap-2">
+                <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                {note}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function CameraSensorDesignPreviewPanel({
+  request,
+  preview,
+}: {
+  request: NonNullable<CameraSimulationRequest["sensorDesign"]>;
+  preview: ReturnType<typeof buildSensorDesignPreview>;
+}) {
+  const microlens = request.microlens ?? defaultCameraSimulationRequest.sensorDesign!.microlens!;
+  const matchClass =
+    preview.fdtdMatchStatus === "matched"
+      ? "bg-emerald-400/15 text-emerald-300"
+      : preview.fdtdMatchStatus === "mismatch"
+        ? "bg-rose-400/15 text-rose-200"
+        : "bg-white/10 text-slate-300";
+  return (
+    <div className="mt-4 rounded-2xl border border-camera/15 bg-camera/5 p-4">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-sm font-semibold text-white">Option 1 Design Preview</div>
+          <div className="mt-1 max-w-3xl text-xs leading-5 text-slate-400">
+            Fast approximation for BSI/DTI microlens sensitivity. It is not an FDTD or TCAD solve; Option 2 evidence
+            should replace it when a matching LUT/job is available.
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <span className="status-badge bg-camera/15 text-camera">{request.stackPreset ?? "bsiDtiDefault"}</span>
+          <span className="status-badge bg-camera/15 text-camera">{microlens.oclMode} OCL</span>
+          <span className={`status-badge ${matchClass}`}>FDTD {preview.fdtdMatchStatus}</span>
+        </div>
+      </div>
+
+      <div className="grid gap-3 xl:grid-cols-[1.08fr_0.92fr]">
+        <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">2x2 OCL / CRA geometry</div>
+            <span className="code-chip">CRA {request.fdtd.craDeg} deg</span>
+          </div>
+          <CameraSensorDeviceCrossSection request={request} preview={preview} microlens={microlens} />
+        </div>
+
+        <div className="grid gap-3">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <SmallFact label="Relative illumination output" value={formatPercentValue(preview.relativeIllumination)} />
+            <SmallFact label="cos4 field falloff" value={formatPercentValue(preview.cos4)} />
+            <SmallFact label="Incident spot shift" value={`${preview.incidentShiftUm.toFixed(3)} um`} />
+            <SmallFact label="Residual after OCL" value={`${preview.residualShiftUm.toFixed(3)} um`} />
+            <SmallFact label="Crosstalk leakage proxy" value={formatPercentValue(preview.leakage)} />
+            <SmallFact label="DTI isolation proxy" value={formatPercentValue(preview.dtiIsolation)} />
+          </div>
+          <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+            <div className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">2x2 energy distribution</div>
+            <div className="grid grid-cols-2 gap-2">
+              {preview.energyGrid.flat().map((cell) => (
+                <div key={cell.id} className="rounded-lg border border-white/10 bg-camera/10 p-3">
+                  <div className="text-[11px] text-slate-500">{cell.id}</div>
+                  <div className="mt-1 text-lg font-semibold text-white">{formatPercentValue(cell.value)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <div className="rounded-xl border border-white/10 bg-black/15 p-3 text-xs leading-5 text-slate-400">
+          <div className="mb-1 font-semibold text-white">Approximation used by Option 1</div>
+          <div>{preview.formula}</div>
+          <div className="mt-2">
+            Energy split uses a Gaussian spot over the 2x2 pixel apertures. DTI is modeled as isolation plus aperture
+            penalty. This is useful for directionality and sensitivity, not product-grade optical validation.
+          </div>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-black/15 p-3 text-xs leading-5 text-slate-400">
+          <div className="mb-1 font-semibold text-white">RI naming boundary</div>
+          <div>
+            Microlens material <span className="font-semibold text-slate-200">n</span> is an input because it is a
+            material refractive index. <span className="font-semibold text-slate-200">Relative illumination</span> is
+            the OCL/CRA output and is shown above.
+          </div>
+          {preview.selectedPreset && (
+            <div className="mt-2">
+              Evidence preset: <span className="font-semibold text-slate-200">{preview.selectedPreset.label}</span>.{" "}
+              {preview.selectedPreset.evidence}
+            </div>
+          )}
+          {preview.fdtdMatchStatus === "mismatch" && (
+            <div className="mt-2 rounded-lg border border-rose-300/20 bg-rose-300/10 p-2 text-rose-100">
+              Preview and FDTD evidence are not fully matched. Check OCL mode, CRA angle, and case name before using the
+              evidence for comparison.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CameraSensorDeviceCrossSection({
+  request,
+  preview,
+  microlens,
+}: {
+  request: NonNullable<CameraSimulationRequest["sensorDesign"]>;
+  preview: ReturnType<typeof buildSensorDesignPreview>;
+  microlens: NonNullable<NonNullable<CameraSimulationRequest["sensorDesign"]>["microlens"]>;
+}) {
+  const pitchUm = Math.max(request.pixelStackOverrides?.pixelPitchUm ?? 1.4, 0.1);
+  const staticPlateUrl = "/assets/camera-e2e/static-plates/bsi_dti_2x2_ocl_technical_plate.png";
+  const technicalPlateFacts = [
+    ["CRA", `${request.fdtd.craDeg} deg`],
+    ["OCL", `${microlens.oclMode} / ${microlens.compensation}`],
+    ["Microlens n", microlens.refractiveIndex.toFixed(2)],
+    ["Pixel pitch", `${pitchUm.toFixed(2)} um`],
+    ["Relative illumination", formatPercentValue(preview.relativeIllumination)],
+    ["Residual spot shift", `${preview.residualShiftUm.toFixed(3)} um`],
+    ["Crosstalk leakage", formatPercentValue(preview.leakage)],
+    ["DTI isolation", formatPercentValue(preview.dtiIsolation)],
+  ];
+  return (
+    <div className="overflow-hidden rounded-lg border border-slate-300 bg-white text-slate-900">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 px-4 py-3">
+        <div>
+          <div className="text-sm font-semibold text-slate-950">Generated technical plate</div>
+          <div className="mt-1 max-w-3xl text-xs leading-5 text-slate-600">
+            Deterministic bitmap figure: 3D Bayer stack, wavelength field maps, proxy cross-section, and optical
+            efficiency curve. Replace individual panels with matched FDTD/TCAD/DevSim outputs for release evidence.
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <span className="rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+            proxy technical plate
+          </span>
+          <a
+            href={staticPlateUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-full border border-camera/30 bg-camera/10 px-3 py-1 text-xs font-semibold text-slate-800 transition hover:bg-camera/20"
+          >
+            Open full-resolution PNG
+          </a>
+        </div>
+      </div>
+      <div className="bg-white p-3">
+        <img
+          src={staticPlateUrl}
+          alt="BSI DTI 2x2 OCL sensor technical plate with Bayer stack, electric-field maps, cross-section, and optical efficiency curve"
+          className="w-full rounded border border-slate-200 bg-white"
+        />
+      </div>
+      <div className="grid gap-2 border-t border-slate-200 bg-slate-50 p-3 sm:grid-cols-2 xl:grid-cols-4">
+        {technicalPlateFacts.map(([label, value]) => (
+          <div key={label} className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">{label}</div>
+            <div className="mt-1 text-xs font-semibold text-slate-900">{value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -3843,14 +5164,1073 @@ function CameraAssetSelectionSummary({
         {asset?.summary ?? "No CameraE2E asset detail selected."}
       </div>
       {asset && (
-        <div className="mt-2">
+        <div className="mt-2 flex flex-wrap gap-2">
           <span className={`status-badge ${asset.testable ? "bg-camera/15 text-camera" : "bg-fusion/15 text-fusion"}`}>
             {asset.testable ? "live testable" : "reference only"}
           </span>
+          {asset.dbName && <span className="status-badge bg-white/10 text-slate-300">{asset.dbName}</span>}
+          {asset.source && <span className="status-badge bg-lidar/15 text-lidar">{asset.source}</span>}
         </div>
       )}
+      {asset?.notes?.length ? <div className="mt-2 text-[11px] leading-4 text-slate-500">{asset.notes[0]}</div> : null}
     </div>
   );
+}
+
+type SensorBehaviorStatus =
+  | "available"
+  | "proxy"
+  | "requiresFdtd"
+  | "requiresTcad"
+  | "missing"
+  | "notProductReady";
+
+type SensorBehaviorVisual =
+  | "curve"
+  | "kernel"
+  | "spot"
+  | "shading"
+  | "uniformity"
+  | "tcad"
+  | "tolerance"
+  | "noise"
+  | "package"
+  | "gate";
+
+type SensorBehaviorPackageItem = {
+  title: string;
+  status: SensorBehaviorStatus;
+  subtitle: string;
+  output: string;
+  signals: string[];
+  visual: SensorBehaviorVisual;
+};
+
+type SensorDesignPreviewForUi = ReturnType<typeof buildSensorDesignPreview>;
+
+function SensorBehaviorStatusBadge({ status }: { status: SensorBehaviorStatus }) {
+  const classes: Record<SensorBehaviorStatus, string> = {
+    available: "bg-emerald-400/15 text-emerald-300",
+    proxy: "bg-camera/15 text-camera",
+    requiresFdtd: "bg-fusion/15 text-fusion",
+    requiresTcad: "bg-lidar/15 text-lidar",
+    missing: "bg-slate-400/15 text-slate-300",
+    notProductReady: "bg-rose-400/15 text-rose-300",
+  };
+  const labels: Record<SensorBehaviorStatus, string> = {
+    available: "DB evidence",
+    proxy: "proxy model",
+    requiresFdtd: "requires FDTD",
+    requiresTcad: "requires TCAD/DevSim",
+    missing: "missing",
+    notProductReady: "not product-ready",
+  };
+  return <span className={`status-badge ${classes[status]}`}>{labels[status]}</span>;
+}
+
+function svgSeriesPath(points: Array<{ x: number; y: number }>) {
+  if (!points.length) {
+    return "";
+  }
+  return points.map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
+}
+
+function sensorBehaviorOclGridSize(mode: CameraSensorDesignOclMode | undefined) {
+  return mode === "3x3" ? 3 : mode === "none" || mode === "1x1" ? 1 : 2;
+}
+
+function sensorBehaviorKernelSize(mode: CameraSensorDesignOclMode | undefined) {
+  return mode === "3x3" ? 7 : mode === "2x2" ? 5 : 3;
+}
+
+// Kept for the lightweight Option 1 design-preview mode, but not displayed in the evidence package.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function SensorBehaviorMiniVisual({
+  visual,
+  asset,
+  request,
+  preview,
+}: {
+  visual: SensorBehaviorVisual;
+  asset: CameraE2EAssetOption;
+  request: NonNullable<CameraSimulationRequest["sensorDesign"]>;
+  preview: SensorDesignPreviewForUi;
+}) {
+  const cfaPattern = cameraAssetMetadataString(asset, "cfaPattern") ?? cameraAssetMetadataString(asset, "referenceTemplateCfaPattern") ?? "RGB";
+  const pitch =
+    request.pixelStackOverrides?.pixelPitchUm ??
+    cameraAssetMetadataNumber(asset, "pixelPitchUm") ??
+    cameraAssetMetadataNumber(asset, "referenceTemplatePitchUm") ??
+    1.4;
+  const fieldSource = cameraAssetMetadataString(asset, "sensorDbFieldResponseImageUrl");
+  const oclSource = cameraAssetMetadataString(asset, "sensorDbOclResponseImageUrl");
+  const tcadSource = cameraAssetMetadataString(asset, "sensorDbTcadCollectionImageUrl");
+  const sensorIsMonochrome = imageSensorDbIsMonochrome(asset);
+  const microlens = request.microlens ?? defaultCameraSimulationRequest.sensorDesign!.microlens!;
+  const oclGridSize = sensorBehaviorOclGridSize(microlens.oclMode);
+  const kernelSize = sensorBehaviorKernelSize(microlens.oclMode);
+  const craFactor = clampNumber(request.fdtd.craDeg / 45, 0, 1);
+  const fieldFactor = clampNumber(request.fdtd.fieldHeightDeg / 45, 0, 1);
+  const fdtdMode = request.fdtd.mode;
+
+  if (visual === "curve") {
+    const xs = Array.from({ length: 9 }, (_, index) => index / 8);
+    const ri = clampNumber(preview.relativeIllumination, 0.05, 1.1);
+    const fieldLoss = clampNumber(1 - fieldFactor * 0.32, 0.5, 1);
+    const redBoost = sensorIsMonochrome ? 0.95 : 0.78 + pitch * 0.035;
+    const greenBoost = sensorIsMonochrome ? 1.05 : 1.0;
+    const blueBoost = sensorIsMonochrome ? 0.9 : 0.72 + (microlens.refractiveIndex - 1.4) * 0.18;
+    const curve = (gain: number, center: number, width: number) =>
+      svgSeriesPath(
+        xs.map((sample) => {
+          const spectral = Math.exp(-((sample - center) ** 2) / (2 * width ** 2));
+          const response = clampNumber((0.16 + spectral * gain) * ri * fieldLoss, 0.04, 1);
+          return { x: 23 + sample * 179, y: 78 - response * 58 };
+        })
+      );
+    const channels = sensorIsMonochrome
+      ? [{ color: "#5eead4", path: curve(1.0, 0.52, 0.32), label: "mono" }]
+      : [
+          { color: "#f472b6", path: curve(redBoost, 0.78, 0.16), label: "R" },
+          { color: "#5eead4", path: curve(greenBoost, 0.52, 0.18), label: "G" },
+          { color: "#60a5fa", path: curve(blueBoost, 0.26, 0.15), label: "B" },
+        ];
+    return (
+      <svg viewBox="0 0 220 96" className="h-24 w-full overflow-visible rounded-lg border border-white/10 bg-black/20">
+        <path d="M20 78H205M20 12V78" stroke="rgba(148,163,184,.35)" strokeWidth="1" />
+        {[0, 1, 2, 3].map((tick) => (
+          <line key={tick} x1={20 + tick * 46} x2={20 + tick * 46} y1="12" y2="78" stroke="rgba(148,163,184,.12)" />
+        ))}
+        {channels.map((channel) => (
+          <path key={channel.label} d={channel.path} fill="none" stroke={channel.color} strokeWidth="2.2" />
+        ))}
+        <text x="24" y="18" fill="#94a3b8" fontSize="8">
+          CRA {request.fdtd.craDeg} deg · RI {(preview.relativeIllumination * 100).toFixed(0)}%
+        </text>
+        <text x="24" y="91" fill="#64748b" fontSize="8">
+          {fdtdMode} · {cfaPattern}
+        </text>
+      </svg>
+    );
+  }
+
+  if (visual === "kernel") {
+    const center = (kernelSize - 1) / 2;
+    const leakage = clampNumber(request.fdtd.crosstalkStrength * 0.72 + preview.leakage * 0.55, 0.02, 0.95);
+    const sigma = clampNumber(0.75 + leakage * 2.1 + craFactor * 0.8, 0.75, 3.4);
+    const cells = Array.from({ length: kernelSize * kernelSize }, (_, index) => {
+      const x = index % kernelSize;
+      const y = Math.floor(index / kernelSize);
+      const distance = Math.hypot(x - center - preview.residualShiftUm / Math.max(pitch, 0.1), y - center);
+      return clampNumber(
+        Math.exp(-(distance ** 2) / (2 * sigma ** 2)) * (index === Math.floor((kernelSize * kernelSize) / 2) ? 1 : leakage),
+        0.03,
+        1
+      );
+    });
+    return (
+      <div className="relative h-24 rounded-lg border border-white/10 bg-black/20 p-2">
+        <div className="absolute left-3 top-2 z-10 rounded bg-black/45 px-2 py-0.5 text-[9px] font-semibold text-slate-300">
+          {kernelSize}x{kernelSize} · xtalk {request.fdtd.crosstalkStrength.toFixed(2)}
+        </div>
+        <div className="grid h-full gap-1 pt-4" style={{ gridTemplateColumns: `repeat(${kernelSize}, minmax(0, 1fr))` }}>
+          {cells.map((value, index) => (
+            <span
+              key={`${value}-${index}`}
+              className="rounded"
+              style={{ background: `rgba(94, 234, 212, ${0.14 + value * 0.72})` }}
+              title={`kernel tap ${index + 1}`}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (visual === "spot") {
+    const incidentX = clampNumber(110 + preview.incidentShiftUm / Math.max(pitch, 0.1) * 42, 62, 178);
+    const compensatedX = clampNumber(110 + preview.residualShiftUm / Math.max(pitch, 0.1) * 42, 52, 188);
+    const autoX = clampNumber(110 + preview.autoCompensationUm / Math.max(pitch, 0.1) * 42, 62, 178);
+    return (
+      <svg viewBox="0 0 220 96" className="h-24 w-full rounded-lg border border-white/10 bg-black/20">
+        <rect x="35" y="52" width="150" height="28" rx="5" fill="rgba(37,99,235,.35)" stroke="rgba(96,165,250,.45)" />
+        <line x1="110" y1="18" x2={incidentX} y2="66" stroke="#67e8f9" strokeWidth="3" />
+        <path d="M62 47 Q110 17 158 47 Q110 62 62 47Z" fill="rgba(14,165,233,.35)" stroke="rgba(125,211,252,.55)" />
+        <circle cx={compensatedX} cy="66" r={clampNumber(microlens.spotSigmaUm * 18, 4, 14)} fill="rgba(250,204,21,.72)" />
+        <circle cx={autoX} cy="61" r="3" fill="#c4b5fd" />
+        <path d={`M${compensatedX} 66 C${compensatedX + 10} 70,${compensatedX + 20} 70,${compensatedX + 31} 64`} stroke="rgba(250,204,21,.6)" strokeDasharray="4 4" fill="none" />
+        <text x="16" y="20" fill="#94a3b8" fontSize="8">
+          {microlens.oclMode} · residual {preview.residualShiftUm.toFixed(2)} um
+        </text>
+        <text x="138" y="83" fill="#64748b" fontSize="8">
+          {oclSource ? "DB image" : microlens.compensation}
+        </text>
+      </svg>
+    );
+  }
+
+  if (visual === "shading") {
+    const shadeId = `shade-${asset.id.replace(/[^a-zA-Z0-9]/g, "")}-${Math.round(request.fdtd.craDeg)}-${Math.round(preview.relativeIllumination * 100)}`;
+    const edgeOpacity = clampNumber(0.2 + preview.relativeIllumination * 0.35, 0.2, 0.6);
+    const cornerOpacity = clampNumber(0.98 - preview.relativeIllumination * 0.25, 0.55, 0.98);
+    return (
+      <svg viewBox="0 0 220 96" className="h-24 w-full rounded-lg border border-white/10 bg-black/20">
+        <defs>
+          <radialGradient id={shadeId} cx={`${50 + preview.residualShiftUm / Math.max(pitch, 0.1) * 10}%`} cy="50%" r={`${58 + fieldFactor * 16}%`}>
+            <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.82" />
+            <stop offset="55%" stopColor="#22c55e" stopOpacity={edgeOpacity} />
+            <stop offset="100%" stopColor="#0f172a" stopOpacity={cornerOpacity} />
+          </radialGradient>
+        </defs>
+        <rect x="16" y="13" width="188" height="68" rx="10" fill={`url(#${shadeId})`} />
+        <path d="M16 48H204M110 13V81" stroke="rgba(255,255,255,.18)" strokeDasharray="3 5" />
+        <text x="24" y="27" fill="#dbeafe" fontSize="8">
+          field {request.fdtd.fieldHeightDeg} deg · CRA {request.fdtd.craDeg}
+        </text>
+        <text x="24" y="91" fill="#64748b" fontSize="8">
+          {fieldSource ? "DB field evidence" : `RI ${(preview.relativeIllumination * 100).toFixed(0)}% proxy`}
+        </text>
+      </svg>
+    );
+  }
+
+  if (visual === "uniformity") {
+    const labels =
+      oclGridSize === 1
+        ? [cfaPattern.toUpperCase().includes("MONO") ? "M" : "P"]
+        : Array.from({ length: oclGridSize * oclGridSize }, (_, index) => {
+            if (cfaPattern.toUpperCase().includes("MONO")) return "M";
+            return ["R", "G", "G", "B"][index % 4];
+          });
+    const center = (oclGridSize - 1) / 2;
+    return (
+      <div
+        className="grid h-24 gap-1 rounded-lg border border-white/10 bg-black/20 p-2"
+        style={{ gridTemplateColumns: `repeat(${oclGridSize}, minmax(0, 1fr))` }}
+      >
+        {labels.map((label, index) => (
+          <div
+            key={`${label}-${index}`}
+            className="flex flex-col items-center justify-center rounded border border-white/10 text-xs font-semibold text-slate-200"
+            style={{
+              background: `rgba(34, 211, 238, ${
+                0.12 +
+                0.58 *
+                  Math.exp(
+                    -(
+                      (index % oclGridSize - center - preview.residualShiftUm / Math.max(pitch, 0.1)) ** 2 +
+                      (Math.floor(index / oclGridSize) - center) ** 2
+                    ) /
+                      Math.max(0.35, microlens.spotSigmaUm)
+                  )
+              })`,
+            }}
+          >
+            <span>{label}</span>
+            <span className="text-[9px] text-slate-400">{oclGridSize}x{oclGridSize}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (visual === "tcad") {
+    return (
+      <svg viewBox="0 0 220 96" className="h-24 w-full rounded-lg border border-white/10 bg-black/20">
+        <rect x="26" y="18" width="168" height="58" rx="8" fill="rgba(30,64,175,.35)" stroke="rgba(96,165,250,.35)" />
+        <path d="M40 22 C65 42,78 54,104 53 C132 52,143 28,178 23" stroke="#fbbf24" strokeWidth="2" fill="none" opacity=".8" />
+        <path d="M48 70 C73 48,92 43,118 46 C143 49,159 62,182 66" stroke="#34d399" strokeWidth="2" fill="none" opacity=".75" />
+        <ellipse cx="84" cy="46" rx="16" ry="22" fill="rgba(96,165,250,.45)" />
+        <ellipse cx="135" cy="48" rx="20" ry="18" fill="rgba(45,212,191,.38)" />
+        <line x1="110" x2="110" y1="19" y2="76" stroke="rgba(255,255,255,.18)" />
+        <text x="33" y="15" fill="#94a3b8" fontSize="8">
+          G(x,y,z) / collection proxy
+        </text>
+        <text x="33" y="90" fill="#64748b" fontSize="8">
+          {request.tcad.enabled ? `${request.tcad.mode} · ${request.tcad.accuracyGate}` : tcadSource ? "TCAD evidence attached" : "TCAD disabled"}
+        </text>
+      </svg>
+    );
+  }
+
+  if (visual === "tolerance") {
+    const bars = [
+      clampNumber(28 + Math.abs(preview.residualShiftUm) / Math.max(pitch, 0.1) * 90, 18, 92),
+      clampNumber(26 + (request.pixelStackOverrides?.cfaThicknessUm ?? 0.45) * 75, 18, 86),
+      clampNumber(34 + (request.pixelStackOverrides?.siliconThicknessUm ?? 2.8) * 8, 20, 88),
+      clampNumber(microlens.dtiEnabled ? 30 + microlens.dtiWallWidthUm * 130 : 72, 18, 88),
+      clampNumber(32 + Math.abs(microlens.refractiveIndex - 1.52) * 220, 18, 90),
+      clampNumber(28 + (request.pixelStackOverrides?.microlensHeightUm ?? 0.35) * 95, 18, 88),
+    ];
+    return (
+      <div className="flex h-24 items-center gap-2 rounded-lg border border-white/10 bg-black/20 p-3">
+        <div className="flex flex-1 flex-col gap-1.5">
+          {bars.map((bar, index) => (
+            <div key={bar} className="flex items-center gap-2">
+              <span className="w-12 text-[9px] text-slate-500">{["OCL", "CFA", "PD", "DTI", "n,k", "height"][index]}</span>
+              <span className="h-2 rounded-full bg-fusion/30" style={{ width: `${bar}%` }} />
+            </div>
+          ))}
+        </div>
+        <div className="w-14 text-[10px] leading-4 text-slate-500">min / nom / max envelope</div>
+      </div>
+    );
+  }
+
+  if (visual === "noise") {
+    const fwcProxy = Math.round(clampNumber(pitch ** 2 * 3500, 3500, 85000));
+    const readNoiseProxy = clampNumber(1.9 + (1.4 / Math.max(pitch, 0.4)) * 0.9 + craFactor * 0.4, 1.5, 6.5);
+    return (
+      <svg viewBox="0 0 220 96" className="h-24 w-full rounded-lg border border-white/10 bg-black/20">
+        <path d="M20 78H204M20 16V78" stroke="rgba(148,163,184,.35)" />
+        <path
+          d="M25 72 L34 69 L43 74 L52 63 L61 67 L70 58 L79 61 L88 54 L97 58 L106 44 L115 48 L124 38 L133 42 L142 31 L151 35 L160 28 L169 31 L178 24 L187 28 L198 20"
+          fill="none"
+          stroke="#c084fc"
+          strokeWidth="2"
+        />
+        <path d="M24 70 C62 63,98 56,136 42 C162 33,180 27,200 22" fill="none" stroke="#60a5fa" strokeWidth="2" opacity=".7" />
+        <text x="28" y="15" fill="#94a3b8" fontSize="8">
+          FWC~{fwcProxy}e- · RN~{readNoiseProxy.toFixed(1)}e-
+        </text>
+        <text x="28" y="90" fill="#64748b" fontSize="8">
+          measured or reference attachment required
+        </text>
+      </svg>
+    );
+  }
+
+  if (visual === "package") {
+    return (
+      <div className="flex h-24 flex-col justify-center rounded-lg border border-white/10 bg-black/20 p-3 text-xs leading-5 text-slate-300">
+        <div className="font-semibold text-camera">CameraE2E export contract</div>
+        <div className="mt-1 font-mono text-[10px] text-slate-400">QE(field, CRA, wavelength, pixel_type)</div>
+        <div className="font-mono text-[10px] text-slate-400">{request.enabled ? "sensor design attached" : "baseline sensor path"}</div>
+        <div className="font-mono text-[10px] text-slate-500">{request.runPolicy} · {request.evidenceMode ?? "compare"}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid h-24 grid-cols-3 gap-1 rounded-lg border border-white/10 bg-black/20 p-2 text-center text-[10px] font-semibold">
+      <div className="flex items-center justify-center rounded bg-emerald-400/15 text-emerald-300">trend</div>
+      <div className="flex items-center justify-center rounded bg-camera/15 text-camera">proxy</div>
+      <div className="flex items-center justify-center rounded bg-rose-400/15 text-rose-300">product</div>
+      <div className="col-span-3 flex items-center justify-center rounded bg-white/[0.04] px-2 text-slate-400">
+        {pitch ? `${pitch.toFixed(2)} um · CRA ${request.fdtd.craDeg} deg` : cfaPattern}
+      </div>
+      <div className="col-span-3 flex items-center justify-center rounded bg-white/[0.04] px-2 text-slate-500">
+        {tcadSource ? "TCAD image attached" : "confidence gates require live evidence"}
+      </div>
+    </div>
+  );
+}
+
+function SensorBehaviorPackageCard({
+  item,
+}: {
+  item: SensorBehaviorPackageItem;
+}) {
+  const evidenceLabel: Record<SensorBehaviorVisual, string> = {
+    curve: "shown in computed QE/CRA charts",
+    kernel: "shown in FDTD response maps / kernel artifacts",
+    spot: "shown in focal spot maps",
+    shading: "shown in field response charts",
+    uniformity: "shown in response maps and OCL uniformity tables",
+    tcad: "shown in TCAD generation maps",
+    tolerance: "deferred to process tolerance run",
+    noise: "requires measured or reference noise attachment",
+    package: "shown in runtime contract",
+    gate: "shown in confidence and readiness gates",
+  };
+  return (
+    <div className="min-w-0 rounded-xl border border-white/10 bg-black/15 p-3">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-white">{item.title}</div>
+          <div className="mt-1 text-[11px] leading-4 text-slate-500">{item.subtitle}</div>
+        </div>
+        <SensorBehaviorStatusBadge status={item.status} />
+      </div>
+      <div className="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 text-[11px] leading-4 text-slate-400">
+        <span className="font-semibold text-slate-300">Evidence view:</span> {evidenceLabel[item.visual]}
+      </div>
+      <div className="mt-2 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5 text-[11px] leading-4 text-slate-400">
+        <span className="font-semibold text-slate-300">Output:</span> {item.output}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {item.signals.map((signal) => (
+          <span key={signal} className="code-chip text-[10px]">
+            {signal}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CameraE2ERuntimeContractPanel({
+  asset,
+  lutUrl,
+  lutSource,
+  stackConfig,
+  kernelSize,
+  sensorDesignRequest,
+  hasFdtdCraEvidence,
+}: {
+  asset: CameraE2EAssetOption;
+  lutUrl?: string;
+  lutSource?: string;
+  stackConfig?: string;
+  kernelSize: number;
+  sensorDesignRequest: NonNullable<CameraSimulationRequest["sensorDesign"]>;
+  hasFdtdCraEvidence: boolean;
+}) {
+  const flowItems = [
+    {
+      title: "ImageSensorDB",
+      body: cameraAssetMetadataString(asset, "code") ?? asset.variant ?? "selected record",
+      status: "selected",
+    },
+    {
+      title: "FDTD LUT",
+      body: hasFdtdCraEvidence ? "camera_lut.json attached" : "not attached",
+      status: hasFdtdCraEvidence ? "wired" : "missing",
+    },
+    {
+      title: "Sensor attach",
+      body: `${sensorDesignRequest.fdtd.mode} · ${kernelSize}x${kernelSize} kernel`,
+      status: sensorDesignRequest.enabled ? "enabled" : "disabled",
+    },
+    {
+      title: "Sensor volts",
+      body: "QE / CRA / crosstalk response",
+      status: hasFdtdCraEvidence ? "proxy" : "baseline",
+    },
+    {
+      title: "ISP output",
+      body: "demosaic / color / display path",
+      status: "runtime",
+    },
+    {
+      title: "Scene pipeline",
+      body: "perception adapter + selected scene",
+      status: "downstream",
+    },
+  ];
+  return (
+    <div className="mb-4 rounded-xl border border-white/10 bg-black/15 p-3">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-300">CameraE2E runtime contract</div>
+          <div className="mt-1 max-w-3xl text-xs leading-5 text-slate-500">
+            This is the actual data boundary used by live runs. Display figures are evidence; the runtime authority is the
+            selected sensor record plus the attached LUT / stack paths.
+          </div>
+        </div>
+        <span className={`status-badge ${hasFdtdCraEvidence ? "bg-emerald-400/15 text-emerald-300" : "bg-fusion/15 text-fusion"}`}>
+          {hasFdtdCraEvidence ? "LUT wired to run request" : "baseline sensor path"}
+        </span>
+      </div>
+
+      <div className="grid gap-2 md:grid-cols-3 xl:grid-cols-6">
+        {flowItems.map((item, index) => (
+          <div key={item.title} className="relative rounded-xl border border-white/10 bg-white/[0.03] p-3">
+            {index < flowItems.length - 1 && (
+              <div className="absolute right-[-13px] top-1/2 z-10 hidden h-px w-6 bg-camera/40 xl:block" />
+            )}
+            <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">{item.status}</div>
+            <div className="mt-1 text-xs font-semibold text-white">{item.title}</div>
+            <div className="mt-1 text-[11px] leading-4 text-slate-400">{item.body}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-3 grid gap-2 lg:grid-cols-2">
+        <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-slate-400">
+          <div className="font-semibold text-white">Runtime authority</div>
+          <div className="mt-1 break-all font-mono text-[10px] text-slate-500">
+            {lutSource ?? "No sensor-specific FDTD LUT attached. CameraE2E will use the configured/default sensor path."}
+          </div>
+          {lutUrl && (
+            <a href={lutUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-camera underline-offset-4 hover:underline">
+              Open camera_lut.json
+            </a>
+          )}
+        </div>
+        <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-slate-400">
+          <div className="font-semibold text-white">Stack provenance</div>
+          <div className="mt-1 break-all font-mono text-[10px] text-slate-500">
+            {stackConfig ?? "No stack_config JSON attached."}
+          </div>
+          <div className="mt-2 text-[11px] text-fusion">
+            Product-grade release still requires calibrated material, mesh/convergence, TCAD/DevSim gates, and measured
+            sensor noise model.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ImageSensorDbVisualDossier({
+  asset,
+  sensorDesignRequest,
+}: {
+  asset?: CameraE2EAssetOption;
+  sensorDesignRequest: NonNullable<CameraSimulationRequest["sensorDesign"]>;
+}) {
+  if (!asset) {
+    return null;
+  }
+  const referenceTemplateId = cameraAssetMetadataString(asset, "referenceTemplateId");
+  const referenceTruthLevel = cameraAssetMetadataString(asset, "referenceTemplateTruthLevel");
+  const referenceFreecadOpenable = asset.metadata?.referenceTemplateFreecadOpenable === true;
+  const cadTemplateId = referenceTemplateId ?? cameraAssetMetadataString(asset, "sensorDbCadTemplateId");
+  const cadTruthLevel = referenceTruthLevel ?? cameraAssetMetadataString(asset, "sensorDbCadTruthLevel");
+  const cadSourceStatus = cameraAssetMetadataString(asset, "sensorDbCadSourceStatus");
+  const referenceStepSource = cameraAssetMetadataString(asset, "referenceTemplateStepSource");
+  const referenceFcstdSource = cameraAssetMetadataString(asset, "referenceTemplateFcstdSource");
+  const referenceBrepSource = cameraAssetMetadataString(asset, "referenceTemplateBrepSource");
+  const referenceCadRenderUrl = cameraAssetMetadataString(asset, "referenceTemplateCadRenderUrl");
+  const referenceCadRenderSource = cameraAssetMetadataString(asset, "referenceTemplateCadRenderSource");
+  const referenceCadGlbUrl = cameraAssetMetadataString(asset, "referenceTemplateCadGlbUrl");
+  const referenceCadGlbSource = cameraAssetMetadataString(asset, "referenceTemplateCadGlbSource");
+  const sensorIsMonochrome = imageSensorDbIsMonochrome(asset);
+  const hasCadTemplate = Boolean(referenceStepSource || referenceCadRenderUrl || cameraAssetMetadataString(asset, "sensorDbCadTemplateImageUrl"));
+  const referenceNotes = cameraAssetMetadataStringList(asset, "referenceTemplateNotes");
+  const hasSpectralStack = Boolean(
+    cameraAssetMetadataString(asset, "spectralSource") ||
+      cameraAssetMetadataString(asset, "cfaRedNkTable") ||
+      cameraAssetMetadataString(asset, "cfaGreenNkTable") ||
+      cameraAssetMetadataString(asset, "cfaBlueNkTable")
+  );
+  const stackConfig = cameraAssetMetadataString(asset, "stackConfig");
+  const hasStackConfig = Boolean(stackConfig);
+  const hasFieldResponse = Boolean(cameraAssetMetadataString(asset, "sensorDbFieldResponseImageUrl"));
+  const hasOclResponse = Boolean(cameraAssetMetadataString(asset, "sensorDbOclResponseImageUrl"));
+  const hasTcadCollection = Boolean(cameraAssetMetadataString(asset, "sensorDbTcadCollectionImageUrl") || cameraAssetMetadataString(asset, "tcadProfile"));
+  const hasFdtdCraEvidence = asset.metadata?.fdtdCraAvailable === true;
+  const fdtdCraTier = cameraAssetMetadataString(asset, "fdtdCraTier") ?? "not attached";
+  const fdtdCraChannel = cameraAssetMetadataString(asset, "fdtdCraChannel") ?? "-";
+  const fdtdCraAngles = cameraAssetMetadataNumberList(asset, "fdtdCraAnglesDeg");
+  const fdtdCraWavelengths = cameraAssetMetadataNumberList(asset, "fdtdCraWavelengthsNm");
+  const fdtdCraSummaryImageUrl = cameraAssetMetadataString(asset, "fdtdCraSummaryImageUrl");
+  const fdtdCraSummaryImageSource = cameraAssetMetadataString(asset, "fdtdCraSummaryImageSource");
+  const fdtdCraCameraLutUrl = cameraAssetMetadataString(asset, "fdtdCraCameraLutUrl");
+  const fdtdCraCameraLutSource = cameraAssetMetadataString(asset, "fdtdCraCameraLutSource");
+  const fdtdCraSummaryCsvUrl = cameraAssetMetadataString(asset, "fdtdCraSummaryCsvUrl");
+  const fdtdCraLongCsvUrl = cameraAssetMetadataString(asset, "fdtdCraLongCsvUrl");
+  const fdtdCraRunRootSource = cameraAssetMetadataString(asset, "fdtdCraRunRootSource");
+  const fdtdCraEvidenceNote = cameraAssetMetadataString(asset, "fdtdCraEvidenceNote");
+  const fdtdCraOclResponseImageUrl = cameraAssetMetadataString(asset, "fdtdCraOclResponseImageUrl");
+  const fdtdCraOclResponseImageSource = cameraAssetMetadataString(asset, "fdtdCraOclResponseImageSource");
+  const fdtdCraFieldResponseImageUrl = cameraAssetMetadataString(asset, "fdtdCraFieldResponseImageUrl");
+  const fdtdCraFieldResponseImageSource = cameraAssetMetadataString(asset, "fdtdCraFieldResponseImageSource");
+  const fdtdCraCameraE2EImpactImageUrl = cameraAssetMetadataString(asset, "fdtdCraCameraE2EImpactImageUrl");
+  const fdtdCraCameraE2EImpactImageSource = cameraAssetMetadataString(asset, "fdtdCraCameraE2EImpactImageSource");
+  const fdtdCraFocalMapsImageUrl = cameraAssetMetadataString(asset, "fdtdCraFocalMapsImageUrl");
+  const fdtdCraFocalMapsImageSource = cameraAssetMetadataString(asset, "fdtdCraFocalMapsImageSource");
+  const fdtdCraTcadGenerationImageUrl = cameraAssetMetadataString(asset, "fdtdCraTcadGenerationImageUrl");
+  const fdtdCraTcadGenerationImageSource = cameraAssetMetadataString(asset, "fdtdCraTcadGenerationImageSource");
+  const isParametricReference = (cadTruthLevel ?? "").toLowerCase().includes("parametric");
+  const fdtdModeIncludesCrosstalk =
+    sensorDesignRequest.fdtd.mode === "crosstalk" || sensorDesignRequest.fdtd.mode === "qe+field+crosstalk";
+  const fdtdModeIncludesField = sensorDesignRequest.fdtd.mode === "field" || sensorDesignRequest.fdtd.mode === "qe+field+crosstalk";
+  const activeOclMode = sensorDesignRequest.microlens?.oclMode ?? defaultCameraSimulationRequest.sensorDesign!.microlens!.oclMode;
+  const activeKernelSize = sensorBehaviorKernelSize(activeOclMode);
+  const activeStaticEvidenceContext = `Current knobs: CRA ${sensorDesignRequest.fdtd.craDeg} deg · field ${sensorDesignRequest.fdtd.fieldHeightDeg} deg · ${activeOclMode} OCL · crosstalk ${sensorDesignRequest.fdtd.crosstalkStrength.toFixed(2)}`;
+  const behaviorItems: SensorBehaviorPackageItem[] = [
+    {
+      title: "QE spectrum + CRA LUT",
+      status: hasFdtdCraEvidence ? "available" : hasFieldResponse ? "proxy" : fdtdModeIncludesField || hasSpectralStack ? "proxy" : "requiresFdtd",
+      subtitle: "Runtime spectral/field response used by CameraE2E sensor attachment.",
+      output: `QE(field=${sensorDesignRequest.fdtd.fieldHeightDeg}deg, CRA=${sensorDesignRequest.fdtd.craDeg}deg, wavelength, pixel_type)`,
+      signals: ["camera_lut.json", "CRA samples", "wavelength", "CFA n/k"],
+      visual: "curve",
+    },
+    {
+      title: "Field / color shading",
+      status: hasFdtdCraEvidence ? "available" : hasFieldResponse ? "proxy" : fdtdModeIncludesField ? "proxy" : "requiresFdtd",
+      subtitle: "Field roll-off and channel mismatch evidence for shading correction.",
+      output: "field roll-off and RGB channel mismatch map",
+      signals: ["field map", "relative illumination", "color shift", "LSC/CSC"],
+      visual: "shading",
+    },
+    {
+      title: "OCL focus / spot placement",
+      status: hasFdtdCraEvidence ? "available" : hasOclResponse ? "proxy" : "requiresFdtd",
+      subtitle: "CRA spot shift, compensated residual, and target PD capture.",
+      output: "spot(x,y) vs CRA with compensated/uncompensated shift",
+      signals: ["spot shift", "target fraction", "OCL residual", "aperture hit"],
+      visual: "spot",
+    },
+    {
+      title: "Crosstalk kernel",
+      status: hasFdtdCraEvidence ? "available" : hasTcadCollection ? "requiresTcad" : fdtdModeIncludesCrosstalk ? "proxy" : "requiresFdtd",
+      subtitle: "Raw PD leakage and binned-output leakage boundary.",
+      output: `${activeKernelSize}x${activeKernelSize} optical-electrical kernel · strength ${sensorDesignRequest.fdtd.crosstalkStrength.toFixed(2)}`,
+      signals: ["same-color", "different-color", "binning leakage", "DTI loss"],
+      visual: "kernel",
+    },
+    {
+      title: "Binning / OCL uniformity",
+      status: hasFdtdCraEvidence ? "available" : cameraAssetMetadataNumber(asset, "referenceTemplateCountOcl") ? "proxy" : "missing",
+      subtitle: "Quad/Nona/OCL groups need subpixel balance before remosaic/binning.",
+      output: `${activeOclMode} OCL subpixel response spread and binned uniformity KPI`,
+      signals: ["2x2/3x3 OCL", "subpixel spread", "remosaic risk", "binning uniformity"],
+      visual: "uniformity",
+    },
+    {
+      title: "TCAD collection / depth generation",
+      status: hasTcadCollection ? "available" : sensorDesignRequest.tcad.enabled ? "requiresTcad" : "missing",
+      subtitle: "FDTD absorption becomes more useful when collection probability is known.",
+      output: "G(x,y,z), depth absorption, PD collection efficiency, DTI loss",
+      signals: ["carrier generation", "collection efficiency", "electrical crosstalk", "DTI loss"],
+      visual: "tcad",
+    },
+    {
+      title: "Noise / non-ideal model",
+      status: "proxy",
+      subtitle: "Reference model attachment for sensor volts and saturation behavior.",
+      output: "PRNU, DSNU, dark current, read noise, full well, conversion gain",
+      signals: ["read noise", "bit depth", "full well proxy", "saturation"],
+      visual: "noise",
+    },
+    {
+      title: "Confidence gates",
+      status: hasFdtdCraEvidence || isParametricReference ? "notProductReady" : hasCadTemplate ? "proxy" : "missing",
+      subtitle: "Separates trend evidence, CameraE2E proxy, and product LUT readiness.",
+      output: "usable_for_trend / usable_for_cameraE2E_proxy / product_LUT_ready",
+      signals: ["mesh convergence", "flux balance", "sampling density", "material provenance"],
+      visual: "gate",
+    },
+  ];
+  const behaviorFigureItems = [
+    {
+      label: "FDTD response maps",
+      url: fdtdCraOclResponseImageUrl,
+      source: fdtdCraOclResponseImageSource,
+      evidence: "original response_maps.png from FDTD run",
+    },
+    {
+      label: "Focal / spot maps",
+      url: fdtdCraFocalMapsImageUrl,
+      source: fdtdCraFocalMapsImageSource,
+      evidence: "original focal_maps.png from FDTD run",
+    },
+    {
+      label: "Field / CRA chart",
+      url: fdtdCraFieldResponseImageUrl,
+      source: fdtdCraFieldResponseImageSource,
+      evidence: "PNG chart rendered from camera_lut_summary.csv",
+    },
+    {
+      label: "TCAD generation map",
+      url: fdtdCraTcadGenerationImageUrl,
+      source: fdtdCraTcadGenerationImageSource,
+      evidence: "PNG chart rendered from tcad_generation_map_2d.npz",
+    },
+    {
+      label: "CameraE2E impact",
+      url: fdtdCraCameraE2EImpactImageUrl,
+      source: fdtdCraCameraE2EImpactImageSource,
+      evidence: "PNG chart rendered from LUT and summary CSV",
+    },
+  ].filter((item): item is { label: string; url: string; source: string | undefined; evidence: string } => Boolean(item.url));
+  const imageItems = [
+    {
+      label: "Semantic stack preview",
+      url: referenceCadRenderUrl,
+      source: referenceCadRenderSource,
+      evidence: "static semantic CAD render",
+    },
+    {
+      label: "Reference CAD footprint",
+      url: sensorIsMonochrome ? undefined : cameraAssetMetadataString(asset, "referenceTemplateFootprintPreviewUrl"),
+      source: cameraAssetMetadataString(asset, "referenceTemplateFootprintPreviewSource"),
+      evidence: "static reference CAD footprint",
+    },
+    {
+      label: "CAD / layout template",
+      url: cameraAssetMetadataString(asset, "sensorDbCadTemplateImageUrl"),
+      source: cameraAssetMetadataString(asset, "sensorDbCadTemplateImageSource"),
+      evidence: "static metadata-derived layout",
+    },
+    {
+      label: "Pixel / stack structure",
+      url: cameraAssetMetadataString(asset, "sensorDbStructureImageUrl"),
+      source: cameraAssetMetadataString(asset, "sensorDbStructureImageSource"),
+      evidence: "static stack report",
+    },
+    {
+      label: "TCAD collection",
+      url: cameraAssetMetadataString(asset, "sensorDbTcadCollectionImageUrl"),
+      source: cameraAssetMetadataString(asset, "sensorDbTcadCollectionImageSource"),
+      evidence: "precomputed TCAD/proxy report",
+    },
+  ].filter((item): item is { label: string; url: string; source: string | undefined; evidence: string } => Boolean(item.url));
+  const reportNotes = cameraAssetMetadataStringList(asset, "sensorDbNotes").filter(
+    (note) => !(hasFdtdCraEvidence && /active FDTD reference LUT|OCL response panel/i.test(note))
+  );
+  const reportLabel = cameraAssetMetadataString(asset, "sensorDbReportLabel") ?? asset.label;
+
+  return (
+    <div className="mt-4 border-t border-white/10 pt-4">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-sm font-semibold text-white">ImageSensorDB Sensor Behavior Package</div>
+          <div className="mt-1 text-xs leading-5 text-slate-400">
+            {reportLabel} resolves stack geometry, spectral/QE provenance, CAD reference, and the behavior LUTs or
+            gates needed before CameraE2E simulation.
+          </div>
+			        </div>
+			        <div className="flex flex-wrap gap-2">
+			          <span className="status-badge bg-camera/15 text-camera">behavior package</span>
+			          <span className={`status-badge ${hasCadTemplate ? "bg-lidar/15 text-lidar" : "bg-fusion/15 text-fusion"}`}>
+			            {hasCadTemplate ? "reference CAD available" : "metadata-derived structure"}
+			          </span>
+			          {hasFdtdCraEvidence && <span className="status-badge bg-emerald-400/15 text-emerald-300">FDTD project evidence</span>}
+			          {referenceCadRenderUrl && <span className="status-badge bg-lidar/15 text-lidar">semantic preview attached</span>}
+			          {referenceFreecadOpenable && <span className="status-badge bg-lidar/15 text-lidar">FreeCAD openable</span>}
+			        </div>
+		      </div>
+
+      <div className="mb-3 grid gap-2 md:grid-cols-3">
+        <ConfigResolutionRow
+          label="Trend use"
+          value={hasCadTemplate || hasSpectralStack ? "yes - DB/proxy evidence available" : "not enough evidence"}
+        />
+        <ConfigResolutionRow
+          label="CameraE2E proxy"
+          value={hasStackConfig || hasSpectralStack ? "yes - behavior package can be approximated" : "requires stack/QE source"}
+        />
+        <ConfigResolutionRow
+          label="Product LUT ready"
+          value={
+            hasFdtdCraEvidence
+              ? "no - FDTD smoke/trend evidence attached, not calibrated product LUT"
+              : isParametricReference
+                ? "no - parametric template, not measured product CAD"
+                : "check confidence report"
+          }
+        />
+      </div>
+
+      <div className="mb-4 rounded-xl border border-camera/20 bg-camera/5 p-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-camera">Sensor behavior outputs</div>
+            <div className="mt-1 text-xs leading-5 text-slate-400">
+              These cards show what the selected ImageSensorDB entry can provide now, and what still needs live FDTD or
+              TCAD/DevSim before it should be trusted as a quantitative LUT.
+            </div>
+          </div>
+          <span className="code-chip">LUT + KPI + confidence gates</span>
+        </div>
+        <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+          {behaviorItems.map((item) => (
+            <SensorBehaviorPackageCard key={item.title} item={item} />
+          ))}
+        </div>
+        {behaviorFigureItems.length ? (
+          <div className="mt-3 rounded-xl border border-white/10 bg-black/15 p-3">
+            <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-300">
+                  Computed behavior figures
+                </div>
+                <div className="mt-1 text-xs leading-5 text-slate-500">
+                  These are original FDTD output images or PNG charts rendered from the selected FDTD CSV/NPZ artifacts.
+                  They are the evidence surface for the same data path CameraE2E consumes.
+                </div>
+              </div>
+              <span className="status-badge bg-emerald-400/15 text-emerald-300">FDTD artifact-derived</span>
+            </div>
+            <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+              {behaviorFigureItems.map((item) => (
+                <a
+                  key={item.label}
+                  className="group block min-w-0 overflow-hidden rounded-xl border border-white/10 bg-black/20 transition hover:border-camera/50"
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={item.source ?? item.url}
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-semibold text-slate-200">{item.label}</div>
+                      <div className="mt-0.5 truncate text-[10px] text-slate-500">{item.evidence}</div>
+                    </div>
+                    <span className="text-[10px] uppercase tracking-[0.08em] text-slate-500 group-hover:text-camera">open</span>
+                  </div>
+                  <div className="flex h-44 items-center justify-center bg-white p-2">
+                    <img
+                      src={item.url}
+                      alt={`${asset.label} ${item.label}`}
+                      loading="lazy"
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className={`mb-4 rounded-xl border p-3 ${hasFdtdCraEvidence ? "border-emerald-400/20 bg-emerald-400/5" : "border-fusion/20 bg-fusion/10"}`}>
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className={`text-xs font-semibold uppercase tracking-[0.08em] ${hasFdtdCraEvidence ? "text-emerald-300" : "text-fusion"}`}>
+              FDTD project simulation evidence
+            </div>
+            <div className="mt-1 text-xs leading-5 text-slate-400">
+              {hasFdtdCraEvidence
+                ? "Matched FDTD project artifacts are attached to this ImageSensorDB record. These replace the static report image for trend/proxy review, but still require calibrated material and convergence gates before product LUT use."
+                : "No matched FDTD CRA run is attached for this ImageSensorDB record yet. Static CAD/report images remain useful for provenance, but sensor behavior cards stay proxy-only until an FDTD/TCAD run is generated."}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <span className={`status-badge ${hasFdtdCraEvidence ? "bg-emerald-400/15 text-emerald-300" : "bg-fusion/15 text-fusion"}`}>
+              {hasFdtdCraEvidence ? `${fdtdCraTier} tier` : "run required"}
+            </span>
+            {hasFdtdCraEvidence && <span className="status-badge bg-camera/15 text-camera">{fdtdCraChannel}</span>}
+          </div>
+        </div>
+
+        <div className="grid gap-2 md:grid-cols-4">
+          <ConfigResolutionRow label="CRA samples" value={formatMetadataNumberList(fdtdCraAngles, "deg")} />
+          <ConfigResolutionRow label="Wavelength samples" value={formatMetadataNumberList(fdtdCraWavelengths, "nm")} />
+          <ConfigResolutionRow
+            label="Case count"
+            value={cameraAssetMetadataNumber(asset, "fdtdCraCaseCount") !== undefined ? `${cameraAssetMetadataNumber(asset, "fdtdCraCaseCount")}` : "-"}
+          />
+          <ConfigResolutionRow
+            label="Max focal shift"
+            value={
+              cameraAssetMetadataNumber(asset, "fdtdCraFocalShiftMaxUm") !== undefined
+                ? `${cameraAssetMetadataNumber(asset, "fdtdCraFocalShiftMaxUm")!.toFixed(3)} um`
+                : "-"
+            }
+          />
+        </div>
+
+        {hasFdtdCraEvidence && (
+          <div className="mt-3 grid gap-3 lg:grid-cols-[1.15fr_0.85fr]">
+            {fdtdCraSummaryImageUrl && (
+              <a
+                href={fdtdCraSummaryImageUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="block overflow-hidden rounded-xl border border-white/10 bg-white"
+                title={fdtdCraSummaryImageSource ?? fdtdCraSummaryImageUrl}
+              >
+                <img src={fdtdCraSummaryImageUrl} alt={`${asset.label} FDTD CRA response summary`} className="w-full bg-white" />
+              </a>
+            )}
+            <div className="rounded-xl border border-white/10 bg-black/15 p-3 text-xs leading-5 text-slate-400">
+              <div className="font-semibold text-white">Attached artifacts</div>
+              <div className="mt-2 grid gap-2">
+                {fdtdCraCameraLutUrl && (
+                  <a href={fdtdCraCameraLutUrl} target="_blank" rel="noreferrer" className="break-all text-camera hover:underline">
+                    camera_lut.json
+                  </a>
+                )}
+                {fdtdCraSummaryCsvUrl && (
+                  <a href={fdtdCraSummaryCsvUrl} target="_blank" rel="noreferrer" className="break-all text-camera hover:underline">
+                    camera_lut_summary.csv
+                  </a>
+                )}
+                {fdtdCraLongCsvUrl && (
+                  <a href={fdtdCraLongCsvUrl} target="_blank" rel="noreferrer" className="break-all text-camera hover:underline">
+                    camera_lut_long.csv
+                  </a>
+                )}
+                {fdtdCraRunRootSource && <div className="break-all font-mono text-[10px] text-slate-500">source: {fdtdCraRunRootSource}</div>}
+              </div>
+              {fdtdCraEvidenceNote && (
+                <div className="mt-3 rounded-lg border border-fusion/20 bg-fusion/10 p-2 text-fusion">
+                  {fdtdCraEvidenceNote}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <CameraE2ERuntimeContractPanel
+        asset={asset}
+        lutUrl={fdtdCraCameraLutUrl}
+        lutSource={fdtdCraCameraLutSource}
+        stackConfig={stackConfig}
+        kernelSize={activeKernelSize}
+        sensorDesignRequest={sensorDesignRequest}
+        hasFdtdCraEvidence={hasFdtdCraEvidence}
+      />
+
+      {imageItems.length ? (
+        <div className="rounded-xl border border-white/10 bg-black/10 p-3">
+          <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">
+                Static provenance / CAD evidence
+              </div>
+              <div className="mt-1 text-xs leading-5 text-slate-500">
+                These images describe the selected ImageSensorDB record and CAD/stack provenance. Runtime behavior
+                figures are shown above only when a matched FDTD/TCAD artifact exists.
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <span className="status-badge bg-slate-400/15 text-slate-300">provenance only</span>
+              <span className="status-badge bg-fusion/15 text-fusion">not behavior LUT</span>
+            </div>
+          </div>
+          <div className="mb-3 rounded-lg border border-fusion/20 bg-fusion/10 px-3 py-2 text-xs leading-5 text-fusion">
+            {activeStaticEvidenceContext}. This static gallery ignores those knobs; use the computed behavior figures and
+            runtime contract above for config-matched evidence.
+          </div>
+          <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+            {imageItems.map((item) => (
+              <a
+                key={item.label}
+                className="group block min-w-0 overflow-hidden rounded-xl border border-white/10 bg-black/20 transition hover:border-camera/50"
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                title={item.source ?? item.url}
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold text-slate-200">{item.label}</div>
+                    <div className="mt-0.5 truncate text-[10px] text-slate-500">{item.evidence}</div>
+                  </div>
+                  <span className="text-[10px] uppercase tracking-[0.08em] text-slate-500 group-hover:text-camera">open</span>
+                </div>
+                <div className="flex h-44 items-center justify-center bg-slate-950/70 p-2">
+                  <img
+                    src={item.url}
+                    alt={`${asset.label} ${item.label}`}
+                    loading="lazy"
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+                <div className="border-t border-white/10 px-3 py-2 text-[10px] leading-4 text-slate-500">
+                  Static provenance source. Not used as CameraE2E runtime behavior.
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-fusion/20 bg-fusion/10 p-3 text-xs leading-5 text-fusion">
+          No ImageSensorDB report images were found for this selection. Regenerate the CameraE2E sensor DB report and asset
+          index to attach structure / TCAD / response previews.
+        </div>
+      )}
+
+	      <div className="mt-3 grid gap-2 md:grid-cols-4">
+	        <ConfigResolutionRow label="Report sensor id" value={cameraAssetMetadataString(asset, "sensorDbSensorId") ?? asset.variant ?? "-"} />
+	        <ConfigResolutionRow label="Architecture" value={cameraAssetMetadataString(asset, "pixelArchitecture") ?? "-"} />
+        <ConfigResolutionRow
+          label="Stack height"
+          value={
+            cameraAssetMetadataNumber(asset, "opticalStackHeightUm") !== undefined
+              ? `${cameraAssetMetadataNumber(asset, "opticalStackHeightUm")!.toFixed(2)} um`
+              : "-"
+          }
+	        />
+	        <ConfigResolutionRow label="Calibration mode" value={cameraAssetMetadataString(asset, "calibrationMode") ?? "-"} />
+		        <ConfigResolutionRow label="CAD template" value={cadTemplateId ?? "none"} />
+		        <ConfigResolutionRow label="CAD truth level" value={cadTruthLevel ?? "no CAD template attached"} />
+			        <ConfigResolutionRow label="CAD source status" value={cadSourceStatus ?? "not reported"} />
+			        <ConfigResolutionRow label="CAD preview" value={referenceCadRenderUrl ? "semantic stack preview" : "footprint / provenance only"} />
+			        <ConfigResolutionRow
+			          label="Optical spacer"
+			          value={
+			            cameraAssetMetadataNumber(asset, "referenceTemplateOpticalSpacerThicknessUm") !== undefined
+			              ? `${cameraAssetMetadataNumber(asset, "referenceTemplateOpticalSpacerThicknessUm")!.toFixed(3)} um residual ILD/passivation`
+			              : "-"
+			          }
+			        />
+			        <ConfigResolutionRow
+			          label="CFA / OCL height"
+			          value={`${
+			            cameraAssetMetadataNumber(asset, "referenceTemplateCfaThicknessUm") !== undefined
+			              ? `${cameraAssetMetadataNumber(asset, "referenceTemplateCfaThicknessUm")!.toFixed(3)} um`
+			              : "-"
+			          } / ${
+			            cameraAssetMetadataNumber(asset, "referenceTemplateLensHeightUm") !== undefined
+			              ? `${cameraAssetMetadataNumber(asset, "referenceTemplateLensHeightUm")!.toFixed(3)} um`
+			              : "-"
+			          }`}
+			        />
+			        <ConfigResolutionRow
+			          label="CAD topology"
+			          value={`${cameraAssetMetadataNumber(asset, "referenceTemplateCountPhotodiode") ?? "-"} PD · ${
+		            cameraAssetMetadataNumber(asset, "referenceTemplateCountOcl") ?? "-"
+		          } OCL · ${cameraAssetMetadataNumber(asset, "referenceTemplateCountDti") ?? "-"} DTI`}
+		        />
+		        <ConfigResolutionRow
+		          label="CAD pitch"
+		          value={
+		            cameraAssetMetadataNumber(asset, "referenceTemplatePitchUm") !== undefined
+		              ? `${cameraAssetMetadataNumber(asset, "referenceTemplatePitchUm")!.toFixed(2)} um`
+		              : "-"
+		          }
+		        />
+		        <ConfigResolutionRow
+		          label="Template grid"
+		          value={`${cameraAssetMetadataNumber(asset, "referenceTemplateNx") ?? "-"} x ${
+		            cameraAssetMetadataNumber(asset, "referenceTemplateNz") ?? "-"
+		          } · ${cameraAssetMetadataString(asset, "referenceTemplateCfaPattern") ?? "-"}`}
+		        />
+		      </div>
+
+	      {(referenceStepSource || referenceFcstdSource || referenceBrepSource || referenceCadGlbUrl) && (
+	        <div className="mt-3 rounded-xl border border-lidar/20 bg-lidar/10 p-3 text-xs leading-5 text-slate-300">
+	          <div className="font-semibold text-lidar">Reference CAD model files</div>
+	          <div className="mt-2 grid gap-1">
+	            {referenceStepSource && <div className="break-all font-mono">STEP: {referenceStepSource}</div>}
+	            {referenceFcstdSource && <div className="break-all font-mono">FCStd: {referenceFcstdSource}</div>}
+	            {referenceBrepSource && <div className="break-all font-mono">BREP: {referenceBrepSource}</div>}
+	            {referenceCadGlbUrl && (
+	              <a
+	                href={referenceCadGlbUrl}
+	                target="_blank"
+	                rel="noreferrer"
+	                className="break-all font-mono text-lidar underline-offset-4 hover:underline"
+	                title={referenceCadGlbSource ?? referenceCadGlbUrl}
+	              >
+	                GLB preview mesh: {referenceCadGlbSource ?? referenceCadGlbUrl}
+	              </a>
+	            )}
+	          </div>
+	        </div>
+	      )}
+
+	      {reportNotes.length ? (
+	        <div className="mt-3 rounded-xl border border-fusion/20 bg-fusion/10 p-3 text-xs leading-5 text-fusion">
+          <div className="font-semibold text-fusion">Evidence notes</div>
+          <ul className="mt-1 list-disc space-y-1 pl-4">
+            {reportNotes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+	        </div>
+	      ) : null}
+	      {referenceNotes.length ? (
+	        <div className="mt-3 rounded-xl border border-white/10 bg-black/10 p-3 text-xs leading-5 text-slate-400">
+	          <div className="font-semibold text-slate-200">Reference CAD assumptions</div>
+	          <ul className="mt-1 list-disc space-y-1 pl-4">
+	            {referenceNotes.map((note) => (
+	              <li key={note}>{note}</li>
+	            ))}
+	          </ul>
+	        </div>
+	      ) : null}
+	    </div>
+	  );
 }
 
 function ConfigResolutionRow({ label, value }: { label: string; value: string }) {
@@ -3948,6 +6328,7 @@ function CameraLiveReferenceCharacterization({
   characterization,
   selectedLensAsset,
   selectedSensorAsset,
+  selectedImageSensorDbAsset,
   selectedReferenceSensorAsset,
   psfSourceBadge,
   offAxisIlluminationPreview,
@@ -3956,6 +6337,7 @@ function CameraLiveReferenceCharacterization({
   characterization: CameraWorkbenchModel["characterization"];
   selectedLensAsset?: CameraE2EAssetOption;
   selectedSensorAsset?: CameraE2EAssetOption;
+  selectedImageSensorDbAsset?: CameraE2EAssetOption;
   selectedReferenceSensorAsset?: CameraE2EAssetOption;
   psfSourceBadge: string;
   offAxisIlluminationPreview: string;
@@ -3977,16 +6359,22 @@ function CameraLiveReferenceCharacterization({
       <div className="grid gap-2 lg:grid-cols-2">
         <CameraStackPreviewItem label="Lens / optics" value={selectedLensAsset?.label ?? "Generated/default optics"} />
         <CameraStackPreviewItem label="PSF source" value={psfSourceBadge} />
-        <CameraStackPreviewItem label="Off-axis / RI" value={offAxisIlluminationPreview} />
+        <CameraStackPreviewItem label="Off-axis illumination" value={offAxisIlluminationPreview} />
+        <CameraStackPreviewItem label="ImageSensorDB" value={selectedImageSensorDbAsset?.label ?? "No DB stack selected"} />
         <CameraStackPreviewItem label="Sensor" value={selectedSensorAsset?.label ?? "Default Bayer GRBG"} />
-        <CameraStackPreviewItem
-          label="Spectral / QE asset"
-          value={selectedReferenceSensorAsset?.label ?? "Numeric QE scale"}
-        />
+	<CameraStackPreviewItem
+	  label="Spectral / QE source"
+	  value={
+		    selectedReferenceSensorAsset?.label ??
+		    (selectedImageSensorDbAsset
+		      ? cameraAssetMetadataString(selectedImageSensorDbAsset, "spectralSource") ?? imageSensorDbSpectralFallback(selectedImageSensorDbAsset)
+		      : "Numeric QE scale")
+		  }
+		/>
       </div>
 
       <div className="mt-2 text-[11px] leading-5 text-slate-500">
-        Not validation evidence. Analyze Stack computes active Sensor QE, lens geometry / RI / PSF, sensor stack RI, and
+        Not validation evidence. Analyze Stack computes active Sensor QE, lens geometry / relative illumination / PSF, sensor stack refractive index, and
         module calibration metadata; Camera Validation computes MTF, Macbeth, noise, texture, and harmonic metrics.
       </div>
 
@@ -4594,10 +6982,10 @@ function CameraStackCharacterizationReport({
           </div>
           {offAxisSummary && (
             <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-              <CameraLiveEvidenceFact label="RI authority" value={offAxisModel} />
-              <CameraLiveEvidenceFact label="RI source" value={offAxisSource} />
+              <CameraLiveEvidenceFact label="Rel. illumination authority" value={offAxisModel} />
+              <CameraLiveEvidenceFact label="Rel. illumination source" value={offAxisSource} />
               <CameraLiveEvidenceFact label="Cos4 applied" value={offAxisCos4} />
-              <CameraLiveEvidenceFact label="Edge RI" value={offAxisEdgeRi} />
+              <CameraLiveEvidenceFact label="Edge relative illumination" value={offAxisEdgeRi} />
             </div>
           )}
         </div>
@@ -4643,7 +7031,7 @@ function CameraStackCharacterizationReport({
         title="Sensor Optical Stack / Microlens"
         description="Pixel layer thickness, refractive-index stack, and microlens metadata from the active CameraE2E sensor."
         test={sensorStackTest}
-        empty="The active sensor did not expose pixel stack RI or layer thickness."
+        empty="The active sensor did not expose pixel stack refractive index or layer thickness."
       />
 
       <CameraComputedStackTestSection
@@ -4666,6 +7054,7 @@ function CameraLiveCharacterizationEvidence({
   cacheKey,
   selectedLensAsset,
   selectedSensorAsset,
+  selectedImageSensorDbAsset,
   selectedReferenceSensorAsset,
   psfSourceBadge,
 }: {
@@ -4674,6 +7063,7 @@ function CameraLiveCharacterizationEvidence({
   cacheKey: string;
   selectedLensAsset?: CameraE2EAssetOption;
   selectedSensorAsset?: CameraE2EAssetOption;
+  selectedImageSensorDbAsset?: CameraE2EAssetOption;
   selectedReferenceSensorAsset?: CameraE2EAssetOption;
   psfSourceBadge: string;
 }) {
@@ -4696,17 +7086,21 @@ function CameraLiveCharacterizationEvidence({
   const opticsProvenance = selectedLensAsset
     ? lensMode === "raytraceOptics"
       ? "Raytrace asset"
-      : "Catalogue approximation"
+      : lensMode === "lensDb"
+        ? "LensDB entry"
+        : "Catalogue approximation"
     : request.lensPhysics?.mode === "diffraction"
       ? "Diffraction ideal"
       : request.lensPhysics?.mode === "gaussianPsf" || request.lensPhysics?.mode === "wvfDefocus"
         ? "Synthetic proxy"
         : "Generated/default optics";
-  const sensorProvenance = selectedReferenceSensorAsset
-    ? "Spectral/QE asset override"
-    : selectedSensorAsset
-      ? "Sensor constructor default"
-      : "Default Bayer sensor";
+  const sensorProvenance = selectedImageSensorDbAsset
+    ? "ImageSensorDB stack"
+    : selectedReferenceSensorAsset
+      ? "Spectral/QE asset override"
+      : selectedSensorAsset
+        ? "Sensor constructor default"
+        : "Default Bayer sensor";
   const hwIspSummary = result.summaries?.hwIsp;
   const hwIspEnabled = hwIspSummary?.enabled === true;
   const hwIspStatus = hwIspEnabled
@@ -4742,10 +7136,10 @@ function CameraLiveCharacterizationEvidence({
           <div className="grid gap-2 sm:grid-cols-2">
             <CameraLiveEvidenceFact label="Lens basis" value={selectedLensAsset?.label ?? `${request.lens.focalLengthMm}mm, F/${request.lens.fNumber}`} />
             <CameraLiveEvidenceFact label="PSF source" value={psfSourceBadge} />
-            <CameraLiveEvidenceFact label="Off-axis / RI" value={offAxisModel} />
-            <CameraLiveEvidenceFact label="RI source" value={offAxisSource} />
+            <CameraLiveEvidenceFact label="Off-axis illumination" value={offAxisModel} />
+            <CameraLiveEvidenceFact label="Rel. illumination source" value={offAxisSource} />
             <CameraLiveEvidenceFact label="Cos4 applied" value={offAxisCos4} />
-            <CameraLiveEvidenceFact label="Edge RI" value={offAxisEdgeRi} />
+            <CameraLiveEvidenceFact label="Edge relative illumination" value={offAxisEdgeRi} />
             <CameraRunMetricFact label="MTF50" metric={findCameraStaticMetric(slantedBar, ["MTF50", "MTF50 estimate", "MTF50 proxy"])} />
             <CameraRunMetricFact label="PSF width" metric={findCameraStaticMetric(pointArray, ["EE50 radius", "PSF width estimate", "PSF width proxy"])} />
           </div>
@@ -4773,9 +7167,16 @@ function CameraLiveCharacterizationEvidence({
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <CameraLiveEvidenceFact label="Sensor model" value={selectedSensorAsset?.label ?? request.assets?.sensorType ?? "default"} />
+            <CameraLiveEvidenceFact label="ImageSensorDB" value={selectedImageSensorDbAsset?.label ?? "not selected"} />
             <CameraLiveEvidenceFact
               label="QE evidence"
-              value={selectedReferenceSensorAsset ? `${selectedReferenceSensorAsset.label} applied as input` : "numeric QE scale applied as input"}
+              value={
+                selectedReferenceSensorAsset
+	                  ? `${selectedReferenceSensorAsset.label} applied as input`
+	                  : selectedImageSensorDbAsset
+	                    ? `${cameraAssetMetadataString(selectedImageSensorDbAsset, "spectralSource") ?? imageSensorDbSpectralFallback(selectedImageSensorDbAsset)} selected`
+	                    : "numeric QE scale applied as input"
+	              }
             />
             <CameraRunMetricFact label="Peak spectral QE" metric={findCameraStaticMetric(uniformEe, ["Peak spectral QE"])} />
             <CameraRunMetricFact label="Sensor SNR" metric={findCameraStaticMetric(uniformEe, ["Sensor SNR max", "SNR"])} />
@@ -4896,8 +7297,8 @@ function formatCameraPerceptionStatus(status?: string) {
 
 function cameraSimulationRequestSignature(request?: CameraSimulationRequest) {
   if (!request) return "";
-  const { assets, scene, lens, lensPhysics, sensor, isp, hwIsp, perception } = request;
-  return JSON.stringify({ assets, scene, lens, lensPhysics, sensor, isp, hwIsp, perception });
+  const { assets, scene, lens, lensPhysics, sensor, sensorDesign, isp, hwIsp, perception } = request;
+  return JSON.stringify({ assets, scene, lens, lensPhysics, sensor, sensorDesign, isp, hwIsp, perception });
 }
 
 function CameraE2EAdapterHealth({ integration }: { integration: CameraE2EIntegration | null }) {

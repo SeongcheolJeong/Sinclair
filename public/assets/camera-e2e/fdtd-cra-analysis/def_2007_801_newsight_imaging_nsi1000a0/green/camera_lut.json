@@ -1,0 +1,1912 @@
+{
+  "schema": "camera_supercell_optical_lut_v2",
+  "response_model": "si_volume_absorption_flux_calibrated_v1",
+  "mode": "ocl-layout",
+  "collection_mode": "pixel",
+  "split_mode": null,
+  "target_lens_id": "quad_0_0",
+  "source_aperture_lens_id": "target",
+  "source_aperture_enabled": true,
+  "cell_pixels": {
+    "x": 4,
+    "z": 4
+  },
+  "shield": {
+    "mode": "off",
+    "mask_edge_width_um": 0.18,
+    "pdaf_axis": "x",
+    "notes": "Generated database keeps optical masks off unless a measured PDAF/aperture mask is modeled separately.",
+    "enabled": false
+  },
+  "ocl_layout": {
+    "name": "def_2007_801_newsight_imaging_nsi1000a0",
+    "descriptor": "quad_0_0:0:0:2:2,quad_2_0:2:0:2:2,quad_0_2:0:2:2:2,quad_2_2:2:2:2:2",
+    "polygons_descriptor": "@runs/reference_sensor_template_analysis_all_records/templates/def_2007_801_newsight_imaging_nsi1000a0/geometry_import.json",
+    "polygons_source": "@runs/reference_sensor_template_analysis_all_records/templates/def_2007_801_newsight_imaging_nsi1000a0/geometry_import.json",
+    "sag_descriptor": null,
+    "sag_source": null,
+    "sag_profiles": {},
+    "surface_map_descriptor": null,
+    "surface_map_source": null,
+    "surface_maps": {},
+    "lenses": [
+      {
+        "lens_id": "quad_0_0",
+        "kind": "2x2",
+        "ix": 0,
+        "iz": 0,
+        "w": 2,
+        "h": 2,
+        "x_um": -6.0,
+        "z_um": -6.0,
+        "aperture_radius_um": 8.400428560496184,
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "polygon_um": [
+          [
+            -5.94,
+            -5.94
+          ],
+          [
+            5.94,
+            -5.94
+          ],
+          [
+            5.94,
+            5.94
+          ],
+          [
+            -5.94,
+            5.94
+          ]
+        ]
+      },
+      {
+        "lens_id": "quad_2_0",
+        "kind": "2x2",
+        "ix": 2,
+        "iz": 0,
+        "w": 2,
+        "h": 2,
+        "x_um": 6.0,
+        "z_um": -6.0,
+        "aperture_radius_um": 8.400428560496184,
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "polygon_um": [
+          [
+            -5.94,
+            -5.94
+          ],
+          [
+            5.94,
+            -5.94
+          ],
+          [
+            5.94,
+            5.94
+          ],
+          [
+            -5.94,
+            5.94
+          ]
+        ]
+      },
+      {
+        "lens_id": "quad_0_2",
+        "kind": "2x2",
+        "ix": 0,
+        "iz": 2,
+        "w": 2,
+        "h": 2,
+        "x_um": -6.0,
+        "z_um": 6.0,
+        "aperture_radius_um": 8.400428560496184,
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "polygon_um": [
+          [
+            -5.94,
+            -5.94
+          ],
+          [
+            5.94,
+            -5.94
+          ],
+          [
+            5.94,
+            5.94
+          ],
+          [
+            -5.94,
+            5.94
+          ]
+        ]
+      },
+      {
+        "lens_id": "quad_2_2",
+        "kind": "2x2",
+        "ix": 2,
+        "iz": 2,
+        "w": 2,
+        "h": 2,
+        "x_um": 6.0,
+        "z_um": 6.0,
+        "aperture_radius_um": 8.400428560496184,
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "polygon_um": [
+          [
+            -5.94,
+            -5.94
+          ],
+          [
+            5.94,
+            -5.94
+          ],
+          [
+            5.94,
+            5.94
+          ],
+          [
+            -5.94,
+            5.94
+          ]
+        ]
+      }
+    ],
+    "legacy_pixel_lens": false
+  },
+  "cfa": {
+    "pattern": "quad",
+    "color_channel": "green",
+    "shifts_um": {
+      "red": {
+        "x": 0.0,
+        "z": 0.0
+      },
+      "green": {
+        "x": 0.0,
+        "z": 0.0
+      },
+      "blue": {
+        "x": 0.0,
+        "z": 0.0
+      }
+    },
+    "polygons_descriptor": "@runs/reference_sensor_template_analysis_all_records/templates/def_2007_801_newsight_imaging_nsi1000a0/geometry_import.json",
+    "polygons_source": "@runs/reference_sensor_template_analysis_all_records/templates/def_2007_801_newsight_imaging_nsi1000a0/geometry_import.json",
+    "polygon_background": "passivation",
+    "polygons": [
+      {
+        "polygon_id": "red_0_0",
+        "color": "red",
+        "ix": 0,
+        "iz": 0,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "red_1_0",
+        "color": "red",
+        "ix": 1,
+        "iz": 0,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "green_2_0",
+        "color": "green",
+        "ix": 2,
+        "iz": 0,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "green_3_0",
+        "color": "green",
+        "ix": 3,
+        "iz": 0,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "red_0_1",
+        "color": "red",
+        "ix": 0,
+        "iz": 1,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "red_1_1",
+        "color": "red",
+        "ix": 1,
+        "iz": 1,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "green_2_1",
+        "color": "green",
+        "ix": 2,
+        "iz": 1,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "green_3_1",
+        "color": "green",
+        "ix": 3,
+        "iz": 1,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "green_0_2",
+        "color": "green",
+        "ix": 0,
+        "iz": 2,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "green_1_2",
+        "color": "green",
+        "ix": 1,
+        "iz": 2,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "blue_2_2",
+        "color": "blue",
+        "ix": 2,
+        "iz": 2,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "blue_3_2",
+        "color": "blue",
+        "ix": 3,
+        "iz": 2,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "green_0_3",
+        "color": "green",
+        "ix": 0,
+        "iz": 3,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "green_1_3",
+        "color": "green",
+        "ix": 1,
+        "iz": 3,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "blue_2_3",
+        "color": "blue",
+        "ix": 2,
+        "iz": 3,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      },
+      {
+        "polygon_id": "blue_3_3",
+        "color": "blue",
+        "ix": 3,
+        "iz": 3,
+        "polygon_um": [
+          [
+            -2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            -2.9825
+          ],
+          [
+            2.9825,
+            2.9825
+          ],
+          [
+            -2.9825,
+            2.9825
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template def_2007_801_newsight_imaging_nsi1000a0"
+      }
+    ]
+  },
+  "sensor_stack": {
+    "schema": "image_sensor_stack_v1",
+    "name": "DEF-2007-801_def_2007_801_newsight_imaging_nsi1000a0_techinsights_proxy_stack",
+    "config_path": "/Users/seongcheoljeong/FDTD/sensor_db/generated_stack_configs/def_2007_801_newsight_imaging_nsi1000a0.json",
+    "geometry_um": {
+      "pitch": 6.0,
+      "pml": 0.45,
+      "air_top": 0.55,
+      "lens_height": 0.9,
+      "lens_edge_gap": 0.08,
+      "cfa_thickness": 1.2,
+      "passivation_thickness": 0.08,
+      "si_thickness": 8.0,
+      "bottom_air": 0.370000000000001,
+      "metal_edge_width": 0.18
+    },
+    "shield": {
+      "mode": "off",
+      "mask_edge_width_um": 0.18,
+      "pdaf_axis": "x",
+      "notes": "Generated database keeps optical masks off unless a measured PDAF/aperture mask is modeled separately.",
+      "enabled": false
+    },
+    "color_channel": "green",
+    "material_roles": {
+      "silicon": {
+        "nk_table": "../../materials/Si-Green-2008.yml",
+        "measured": false,
+        "source": "M. A. Green, Solar Energy Materials and Solar Cells 92, 1305-1310 (2008), via refractiveindex.info database.",
+        "source_url": "https://doi.org/10.1016/j.solmat.2008.06.009",
+        "usage": "substrate / photodiode absorption volume"
+      },
+      "cfa_red": {
+        "nk_table": "../../materials/nk/cfa_red_proxy.csv",
+        "measured": false,
+        "source": "n anchored to published image-sensor-chip patent example: red filter n=1.59 at 620 nm; k remains a proxy absorption curve.",
+        "source_url": "https://patents.google.com/patent/US9657182B2/en",
+        "usage": "red color filter"
+      },
+      "cfa_green": {
+        "nk_table": "../../materials/nk/cfa_green_proxy.csv",
+        "measured": false,
+        "source": "n anchored to published image-sensor-chip patent example: green filter n=1.60 at 550 nm; k remains a proxy absorption curve.",
+        "source_url": "https://patents.google.com/patent/US9657182B2/en",
+        "usage": "green color filter"
+      },
+      "cfa_blue": {
+        "nk_table": "../../materials/nk/cfa_blue_proxy.csv",
+        "measured": false,
+        "source": "n anchored to published image-sensor-chip patent example: blue filter n=1.61 at 450 nm; k remains a proxy absorption curve.",
+        "source_url": "https://patents.google.com/patent/US9657182B2/en",
+        "usage": "blue color filter"
+      },
+      "passivation": {
+        "nk_table": "../../materials/nk/sio2_visible_proxy.csv",
+        "measured": false,
+        "source": "SiO2-like effective dielectric using fused-silica visible dispersion; BSI Al2O3 passivation patents report 1-150 nm passivation, but this single-layer model cannot represent the full AR/passivation stack.",
+        "source_url": "https://opg.optica.org/abstract.cfm?URI=josa-55-10-1205",
+        "usage": "passivation / dielectric layer"
+      },
+      "lens": {
+        "nk_table": "../../materials/nk/ocl_polymer_proxy.csv",
+        "measured": false,
+        "source": "n anchored to published image-sensor-chip patent example: microlens height 0.657 um and n=1.61; dispersion remains proxy.",
+        "source_url": "https://patents.google.com/patent/US9657182B2/en",
+        "usage": "on-chip microlens"
+      },
+      "metal": {
+        "model": "pec",
+        "source": "Stable PEC approximation for optional PDAF/edge-aperture masks. Use calibrated/dispersive metal only after stability and convergence checks.",
+        "usage": "optional PDAF/aperture mask only; not present when shield.mode is off"
+      }
+    },
+    "accuracy_notes": [
+      "Generated from report metadata/tables, not from a process deck.",
+      "CFA/OCL/passivation split is a lumped proxy when only optical stack height is known.",
+      "Material n,k values are inherited from proxy reference files.",
+      "Run optical/TCAD convergence gates before using this quantitatively.",
+      "This config is not a product-calibrated sensor stack.",
+      "CFA and OCL refractive-index anchors are public patent example values, not target-product measured values.",
+      "CFA extinction coefficients are proxy values; public sources found did not provide full RGB n,k dispersion for a target sensor.",
+      "The single passivation layer approximates a more complex BSI passivation/AR stack.",
+      "Quantitative CRA/color response requires measured geometry and n,k data for the target sensor.",
+      "Use convergence sweeps with field-decay termination before using the LUT quantitatively."
+    ]
+  },
+  "geometry": {
+    "pitch": 6.0,
+    "pml": 0.45,
+    "air_top": 0.55,
+    "lens_height": 0.9,
+    "lens_edge_gap": 0.08,
+    "cfa_thickness": 1.2,
+    "passivation_thickness": 0.08,
+    "si_thickness": 8.0,
+    "bottom_air": 0.370000000000001,
+    "metal_edge_width": 0.18
+  },
+  "geometry_unsnapped": {
+    "pitch": 6.0,
+    "pml": 0.45,
+    "air_top": 0.55,
+    "lens_height": 0.9,
+    "lens_edge_gap": 0.08,
+    "cfa_thickness": 1.2,
+    "passivation_thickness": 0.08,
+    "si_thickness": 8.0,
+    "bottom_air": 0.25,
+    "metal_edge_width": 0.18
+  },
+  "grid_snap_y": {
+    "mode": "nearest",
+    "applied": true,
+    "resolution_px_per_um": 4,
+    "original_cell_y_um": 11.879999999999999,
+    "snapped_cell_y_um": 12.0,
+    "bottom_air_delta_um": 0.120000000000001,
+    "active_stack_layer_thicknesses_preserved": true
+  },
+  "grid_rounding": {
+    "resolution_px_per_um": 4,
+    "axes": [
+      {
+        "axis": "x",
+        "requested_um": 24.0,
+        "requested_pixels": 96.0,
+        "rounded_pixels": 96,
+        "effective_um": 24.0,
+        "rounding_error_um": 0.0,
+        "rounding_error_nm": 0.0,
+        "integer_grid": true
+      },
+      {
+        "axis": "y",
+        "requested_um": 12.0,
+        "requested_pixels": 48.0,
+        "rounded_pixels": 48,
+        "effective_um": 12.0,
+        "rounding_error_um": 0.0,
+        "rounding_error_nm": 0.0,
+        "integer_grid": true
+      },
+      {
+        "axis": "z",
+        "requested_um": 24.0,
+        "requested_pixels": 96.0,
+        "rounded_pixels": 96,
+        "effective_um": 24.0,
+        "rounding_error_um": 0.0,
+        "rounding_error_nm": 0.0,
+        "integer_grid": true
+      }
+    ],
+    "all_axes_integer_grid": true,
+    "lateral_period_axes_integer_grid": true,
+    "max_abs_rounding_error_nm": 0.0,
+    "note": "Meep rounds simulation-cell dimensions to an integer number of pixels. Nonzero rounding changes the effective simulated dimensions at that resolution."
+  },
+  "resolution_px_per_um": 4,
+  "after_source_time": 0.3,
+  "termination": {
+    "mode": "fixed_after_source_time",
+    "decay_by": null,
+    "decay_check_time": null,
+    "decay_field_component": "Ez",
+    "decay_probe_y_um": null
+  },
+  "pml_um": 0.45,
+  "pupil": {
+    "f_number": null,
+    "samples_per_diameter": 1,
+    "integration": "chief_ray_only"
+  },
+  "tcad_generation_export": {
+    "schema": "tcad_generation_profile_1d_v1",
+    "incident_photon_flux_cm2_s": 1e+20,
+    "depth_axis": "depth_um_from_si_top",
+    "generation_units": "cm^-3 s^-1",
+    "method": "collapse calibrated Si volume absorption density over x/z",
+    "map_2d_schema": "tcad_generation_map_2d_x_depth_v1",
+    "map_2d_method": "collapse calibrated Si volume absorption density over z, preserving x/depth",
+    "volume_3d_schema": "tcad_generation_volume_3d_v1"
+  },
+  "wavelengths_nm": [
+    550.0
+  ],
+  "cases": [
+    {
+      "name": "center_0",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "xedge_0",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "zedge_0",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "diag_0",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "center_20",
+      "cra_x_deg": 20.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "xedge_20",
+      "cra_x_deg": 20.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "zedge_20",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 20.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "diag_20",
+      "cra_x_deg": 13.995445,
+      "cra_z_deg": 13.995445,
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "center_30",
+      "cra_x_deg": 30.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "xedge_30",
+      "cra_x_deg": 30.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "zedge_30",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 30.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "diag_30",
+      "cra_x_deg": 20.704811,
+      "cra_z_deg": 20.704811,
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    }
+  ],
+  "regions": [
+    {
+      "region_id": "pix_x0_z0",
+      "kind": "pixel",
+      "ix": 0,
+      "iz": 0,
+      "x_um": -9.0,
+      "z_um": -9.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x1_z0",
+      "kind": "pixel",
+      "ix": 1,
+      "iz": 0,
+      "x_um": -3.0,
+      "z_um": -9.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x2_z0",
+      "kind": "pixel",
+      "ix": 2,
+      "iz": 0,
+      "x_um": 3.0,
+      "z_um": -9.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x3_z0",
+      "kind": "pixel",
+      "ix": 3,
+      "iz": 0,
+      "x_um": 9.0,
+      "z_um": -9.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x0_z1",
+      "kind": "pixel",
+      "ix": 0,
+      "iz": 1,
+      "x_um": -9.0,
+      "z_um": -3.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x1_z1",
+      "kind": "pixel",
+      "ix": 1,
+      "iz": 1,
+      "x_um": -3.0,
+      "z_um": -3.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x2_z1",
+      "kind": "pixel",
+      "ix": 2,
+      "iz": 1,
+      "x_um": 3.0,
+      "z_um": -3.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x3_z1",
+      "kind": "pixel",
+      "ix": 3,
+      "iz": 1,
+      "x_um": 9.0,
+      "z_um": -3.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x0_z2",
+      "kind": "pixel",
+      "ix": 0,
+      "iz": 2,
+      "x_um": -9.0,
+      "z_um": 3.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x1_z2",
+      "kind": "pixel",
+      "ix": 1,
+      "iz": 2,
+      "x_um": -3.0,
+      "z_um": 3.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x2_z2",
+      "kind": "pixel",
+      "ix": 2,
+      "iz": 2,
+      "x_um": 3.0,
+      "z_um": 3.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x3_z2",
+      "kind": "pixel",
+      "ix": 3,
+      "iz": 2,
+      "x_um": 9.0,
+      "z_um": 3.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x0_z3",
+      "kind": "pixel",
+      "ix": 0,
+      "iz": 3,
+      "x_um": -9.0,
+      "z_um": 9.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x1_z3",
+      "kind": "pixel",
+      "ix": 1,
+      "iz": 3,
+      "x_um": -3.0,
+      "z_um": 9.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x2_z3",
+      "kind": "pixel",
+      "ix": 2,
+      "iz": 3,
+      "x_um": 3.0,
+      "z_um": 9.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    },
+    {
+      "region_id": "pix_x3_z3",
+      "kind": "pixel",
+      "ix": 3,
+      "iz": 3,
+      "x_um": 9.0,
+      "z_um": 9.0,
+      "sx_um": 6.0,
+      "sz_um": 6.0
+    }
+  ],
+  "summaries": [
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "center_0",
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 4.7824319190249355e-08,
+      "max_region_response": 3.2551114365340274e-09,
+      "min_region_response": 2.6286194551416077e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.7198210841013334,
+      "total_si_absorption_fraction_estimate": 4.581388264667353e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 4.581388264667353e-08,
+      "volume_absorption_total_raw": 2.6594594901755263e-06,
+      "volume_absorption_scale_to_flux": 0.01722676461736583,
+      "volume_absorption_region_fraction_sum": 1.0438826929182305,
+      "focal_centroid_x_um": -0.06486653667829594,
+      "focal_centroid_z_um": -1.6007967053551921,
+      "focal_centroid_shift_x_um": 5.935133463321704,
+      "focal_centroid_shift_z_um": 4.399203294644808,
+      "focal_rms_radius_um": 12.016143036679239,
+      "focal_target_fraction": 0.2180465054811711,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.0
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "xedge_0",
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 4.7824319190249355e-08,
+      "max_region_response": 3.2551114365340274e-09,
+      "min_region_response": 2.6286194551416077e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.7198210841013334,
+      "total_si_absorption_fraction_estimate": 4.581388264667353e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 4.581388264667353e-08,
+      "volume_absorption_total_raw": 2.6594594901755263e-06,
+      "volume_absorption_scale_to_flux": 0.01722676461736583,
+      "volume_absorption_region_fraction_sum": 1.0438826929182305,
+      "focal_centroid_x_um": -0.06486653667829594,
+      "focal_centroid_z_um": -1.6007967053551921,
+      "focal_centroid_shift_x_um": 5.935133463321704,
+      "focal_centroid_shift_z_um": 4.399203294644808,
+      "focal_rms_radius_um": 12.016143036679239,
+      "focal_target_fraction": 0.2180465054811711,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.0
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "zedge_0",
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 4.7824319190249355e-08,
+      "max_region_response": 3.2551114365340274e-09,
+      "min_region_response": 2.6286194551416077e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.7198210841013334,
+      "total_si_absorption_fraction_estimate": 4.581388264667353e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 4.581388264667353e-08,
+      "volume_absorption_total_raw": 2.6594594901755263e-06,
+      "volume_absorption_scale_to_flux": 0.01722676461736583,
+      "volume_absorption_region_fraction_sum": 1.0438826929182305,
+      "focal_centroid_x_um": -0.06486653667829594,
+      "focal_centroid_z_um": -1.6007967053551921,
+      "focal_centroid_shift_x_um": 5.935133463321704,
+      "focal_centroid_shift_z_um": 4.399203294644808,
+      "focal_rms_radius_um": 12.016143036679239,
+      "focal_target_fraction": 0.2180465054811711,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.0
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "diag_0",
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 4.7824319190249355e-08,
+      "max_region_response": 3.2551114365340274e-09,
+      "min_region_response": 2.6286194551416077e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.7198210841013334,
+      "total_si_absorption_fraction_estimate": 4.581388264667353e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 4.581388264667353e-08,
+      "volume_absorption_total_raw": 2.6594594901755263e-06,
+      "volume_absorption_scale_to_flux": 0.01722676461736583,
+      "volume_absorption_region_fraction_sum": 1.0438826929182305,
+      "focal_centroid_x_um": -0.06486653667829594,
+      "focal_centroid_z_um": -1.6007967053551921,
+      "focal_centroid_shift_x_um": 5.935133463321704,
+      "focal_centroid_shift_z_um": 4.399203294644808,
+      "focal_rms_radius_um": 12.016143036679239,
+      "focal_target_fraction": 0.2180465054811711,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.0
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "center_20",
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 20.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 4.975782184051355e-08,
+      "max_region_response": 4.29308729304966e-09,
+      "min_region_response": 2.108082814976322e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.6266028334374625,
+      "total_si_absorption_fraction_estimate": 4.765883866638552e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 4.765883866638552e-08,
+      "volume_absorption_total_raw": 4.162452548119691e-06,
+      "volume_absorption_scale_to_flux": 0.011449701375674422,
+      "volume_absorption_region_fraction_sum": 1.0440418447629625,
+      "focal_centroid_x_um": -0.01904415784675915,
+      "focal_centroid_z_um": -0.9164175192114841,
+      "focal_centroid_shift_x_um": 5.980955842153241,
+      "focal_centroid_shift_z_um": 5.083582480788516,
+      "focal_rms_radius_um": 8.511144421900381,
+      "focal_target_fraction": 0.26825668652775964,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.040429277049874
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "xedge_20",
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 20.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 4.975782184051355e-08,
+      "max_region_response": 4.29308729304966e-09,
+      "min_region_response": 2.108082814976322e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.6266028334374625,
+      "total_si_absorption_fraction_estimate": 4.765883866638552e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 4.765883866638552e-08,
+      "volume_absorption_total_raw": 4.162452548119691e-06,
+      "volume_absorption_scale_to_flux": 0.011449701375674422,
+      "volume_absorption_region_fraction_sum": 1.0440418447629625,
+      "focal_centroid_x_um": -0.01904415784675915,
+      "focal_centroid_z_um": -0.9164175192114841,
+      "focal_centroid_shift_x_um": 5.980955842153241,
+      "focal_centroid_shift_z_um": 5.083582480788516,
+      "focal_rms_radius_um": 8.511144421900381,
+      "focal_target_fraction": 0.26825668652775964,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.040429277049874
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "zedge_20",
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 20.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 6.108837557360764e-08,
+      "max_region_response": 5.215676612090026e-09,
+      "min_region_response": 2.5039852388524127e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.6497018026642287,
+      "total_si_absorption_fraction_estimate": 5.914435488130027e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 5.914435488130027e-08,
+      "volume_absorption_total_raw": 4.619111223965743e-06,
+      "volume_absorption_scale_to_flux": 0.01280427164741918,
+      "volume_absorption_region_fraction_sum": 1.0328690827080438,
+      "focal_centroid_x_um": -0.041734595504143955,
+      "focal_centroid_z_um": -4.717768170522123,
+      "focal_centroid_shift_x_um": 5.958265404495856,
+      "focal_centroid_shift_z_um": 1.282231829477877,
+      "focal_rms_radius_um": 11.185807990881928,
+      "focal_target_fraction": 0.27343984404246074,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.2773496122462862
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "diag_20",
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 13.995445,
+      "cra_z_deg": 13.995445,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 4.766704637958583e-08,
+      "max_region_response": 4.614873474351035e-09,
+      "min_region_response": 1.8448357804543437e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.6276048149540191,
+      "total_si_absorption_fraction_estimate": 4.602381042571451e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 4.602381042571451e-08,
+      "volume_absorption_total_raw": 4.151440277946721e-06,
+      "volume_absorption_scale_to_flux": 0.011086227271581425,
+      "volume_absorption_region_fraction_sum": 1.0357040396844936,
+      "focal_centroid_x_um": -0.02054545083305287,
+      "focal_centroid_z_um": -2.8726381516278026,
+      "focal_centroid_shift_x_um": 5.979454549166947,
+      "focal_centroid_shift_z_um": 3.1273618483721974,
+      "focal_rms_radius_um": 9.902668200854851,
+      "focal_target_fraction": 0.25730033126321306,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 0.996711446951542
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "center_30",
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 30.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 5.0633340515002295e-08,
+      "max_region_response": 4.910913431671544e-09,
+      "min_region_response": 1.4590937258525516e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.5616925825522571,
+      "total_si_absorption_fraction_estimate": 4.863579008381448e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 4.863579008381448e-08,
+      "volume_absorption_total_raw": 9.529880720377708e-06,
+      "volume_absorption_scale_to_flux": 0.005103504598941805,
+      "volume_absorption_region_fraction_sum": 1.0410716147048382,
+      "focal_centroid_x_um": -0.04511788994752129,
+      "focal_centroid_z_um": -0.4455043886291543,
+      "focal_centroid_shift_x_um": 5.954882110052479,
+      "focal_centroid_shift_z_um": 5.554495611370846,
+      "focal_rms_radius_um": 8.293972081454568,
+      "focal_target_fraction": 0.2539619183308958,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.058736253276882
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "xedge_30",
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 30.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 5.0633340515002295e-08,
+      "max_region_response": 4.910913431671544e-09,
+      "min_region_response": 1.4590937258525516e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.5616925825522571,
+      "total_si_absorption_fraction_estimate": 4.863579008381448e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 4.863579008381448e-08,
+      "volume_absorption_total_raw": 9.529880720377708e-06,
+      "volume_absorption_scale_to_flux": 0.005103504598941805,
+      "volume_absorption_region_fraction_sum": 1.0410716147048382,
+      "focal_centroid_x_um": -0.04511788994752129,
+      "focal_centroid_z_um": -0.4455043886291543,
+      "focal_centroid_shift_x_um": 5.954882110052479,
+      "focal_centroid_shift_z_um": 5.554495611370846,
+      "focal_rms_radius_um": 8.293972081454568,
+      "focal_target_fraction": 0.2539619183308958,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.058736253276882
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "zedge_30",
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 30.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 8.995726600138104e-08,
+      "max_region_response": 9.370073977498066e-09,
+      "min_region_response": 2.029800317660941e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.5096063210345237,
+      "total_si_absorption_fraction_estimate": 8.713532089213684e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 8.713532089213684e-08,
+      "volume_absorption_total_raw": 1.2528137072819984e-05,
+      "volume_absorption_scale_to_flux": 0.006955169821790861,
+      "volume_absorption_region_fraction_sum": 1.0323857774361953,
+      "focal_centroid_x_um": -0.02088293548195585,
+      "focal_centroid_z_um": -4.128345616611722,
+      "focal_centroid_shift_x_um": 5.979117064518044,
+      "focal_centroid_shift_z_um": 1.871654383388278,
+      "focal_rms_radius_um": 10.705843526672076,
+      "focal_target_fraction": 0.2592287297616343,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.8809941787884759
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "diag_30",
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 20.704811,
+      "cra_z_deg": 20.704811,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 5.86216082712805e-08,
+      "max_region_response": 5.8375793527595546e-09,
+      "min_region_response": 1.601768122486318e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "def_2007_801_newsight_imaging_nsi1000a0",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.18,
+      "incident_monitor_net_power_normalized": 0.5107333378335374,
+      "total_si_absorption_fraction_estimate": 5.594245987145533e-08,
+      "signed_flux_si_absorption_fraction_diagnostic": 5.594245987145533e-08,
+      "volume_absorption_total_raw": 8.013796625579956e-06,
+      "volume_absorption_scale_to_flux": 0.006980768602598122,
+      "volume_absorption_region_fraction_sum": 1.0478911439715255,
+      "focal_centroid_x_um": -0.023737892114706016,
+      "focal_centroid_z_um": -3.467373160918961,
+      "focal_centroid_shift_x_um": 5.976262107885294,
+      "focal_centroid_shift_z_um": 2.532626839081039,
+      "focal_rms_radius_um": 8.95676756929969,
+      "focal_target_fraction": 0.2837416014415235,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 0.32,
+      "lens_edge_gap_pixels": 0.32,
+      "cfa_thickness_pixels": 4.8,
+      "minimum_critical_feature_pixels": 0.32,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 25,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.32 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.2257698439590656
+    }
+  ],
+  "long_csv": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/def_2007_801_newsight_imaging_nsi1000a0/green/camera_lut_long.csv",
+  "pupil_ray_csv": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/def_2007_801_newsight_imaging_nsi1000a0/green/camera_lut_pupil_rays.csv",
+  "tcad_generation_profile_1d_csv": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/def_2007_801_newsight_imaging_nsi1000a0/green/tcad_generation_profile_1d.csv",
+  "tcad_generation_profile_1d_pupil_ray_csv": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/def_2007_801_newsight_imaging_nsi1000a0/green/tcad_generation_profile_1d_pupil_rays.csv",
+  "tcad_generation_profile_1d_npz": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/def_2007_801_newsight_imaging_nsi1000a0/green/tcad_generation_profile_1d.npz",
+  "tcad_generation_map_2d_npz": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/def_2007_801_newsight_imaging_nsi1000a0/green/tcad_generation_map_2d.npz",
+  "tcad_generation_volume_3d_npz": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/def_2007_801_newsight_imaging_nsi1000a0/green/tcad_generation_volume_3d.npz",
+  "summary_csv": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/def_2007_801_newsight_imaging_nsi1000a0/green/camera_lut_summary.csv",
+  "npz": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/def_2007_801_newsight_imaging_nsi1000a0/green/camera_lut.npz",
+  "notes": [
+    "Primary response uses Si-volume absorption distribution integrated over each collection region.",
+    "The absolute scale is calibrated to the full Si top/bottom flux absorption estimate.",
+    "TCAD 1D generation export collapses the Si volume absorption over x/z and scales it with incident_photon_flux_cm2_s.",
+    "TCAD 2D generation export preserves x/depth variation and collapses only the out-of-plane z direction.",
+    "TCAD 3D generation export preserves x/depth/z variation for future 3D electrical import.",
+    "Split-PD phase proxies are optical-only PDAF signals, not charge-collection TCAD results.",
+    "OCL shifts are explicit lens/aperture offsets in microns; replace defaults with product geometry.",
+    "Default imaging-pixel runs use shield.mode=off; metal optical masks are only present for edge or PDAF shield modes.",
+    "Finite-pupil integration samples a uniform disk in direction-cosine space using the supplied f-number.",
+    "Use resolution and time convergence before quantitative camera-system use."
+  ]
+}

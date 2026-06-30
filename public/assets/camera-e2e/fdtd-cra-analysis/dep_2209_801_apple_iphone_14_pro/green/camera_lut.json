@@ -1,0 +1,1912 @@
+{
+  "schema": "camera_supercell_optical_lut_v2",
+  "response_model": "si_volume_absorption_flux_calibrated_v1",
+  "mode": "ocl-layout",
+  "collection_mode": "pixel",
+  "split_mode": null,
+  "target_lens_id": "quad_0_0",
+  "source_aperture_lens_id": "target",
+  "source_aperture_enabled": true,
+  "cell_pixels": {
+    "x": 4,
+    "z": 4
+  },
+  "shield": {
+    "mode": "off",
+    "mask_edge_width_um": 0.1037,
+    "pdaf_axis": "x",
+    "notes": "Generated database keeps optical masks off unless a measured PDAF/aperture mask is modeled separately.",
+    "enabled": false
+  },
+  "ocl_layout": {
+    "name": "dep_2209_801_apple_iphone_14_pro",
+    "descriptor": "quad_0_0:0:0:2:2,quad_2_0:2:0:2:2,quad_0_2:0:2:2:2,quad_2_2:2:2:2:2",
+    "polygons_descriptor": "@runs/reference_sensor_template_analysis_all_records/templates/dep_2209_801_apple_iphone_14_pro/geometry_import.json",
+    "polygons_source": "@runs/reference_sensor_template_analysis_all_records/templates/dep_2209_801_apple_iphone_14_pro/geometry_import.json",
+    "sag_descriptor": null,
+    "sag_source": null,
+    "sag_profiles": {},
+    "surface_map_descriptor": null,
+    "surface_map_source": null,
+    "surface_maps": {},
+    "lenses": [
+      {
+        "lens_id": "quad_0_0",
+        "kind": "2x2",
+        "ix": 0,
+        "iz": 0,
+        "w": 2,
+        "h": 2,
+        "x_um": -1.22,
+        "z_um": -1.22,
+        "aperture_radius_um": 1.6778936810775587,
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "polygon_um": [
+          [
+            -1.18645,
+            -1.18645
+          ],
+          [
+            1.18645,
+            -1.18645
+          ],
+          [
+            1.18645,
+            1.18645
+          ],
+          [
+            -1.18645,
+            1.18645
+          ]
+        ]
+      },
+      {
+        "lens_id": "quad_2_0",
+        "kind": "2x2",
+        "ix": 2,
+        "iz": 0,
+        "w": 2,
+        "h": 2,
+        "x_um": 1.22,
+        "z_um": -1.22,
+        "aperture_radius_um": 1.6778936810775587,
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "polygon_um": [
+          [
+            -1.18645,
+            -1.18645
+          ],
+          [
+            1.18645,
+            -1.18645
+          ],
+          [
+            1.18645,
+            1.18645
+          ],
+          [
+            -1.18645,
+            1.18645
+          ]
+        ]
+      },
+      {
+        "lens_id": "quad_0_2",
+        "kind": "2x2",
+        "ix": 0,
+        "iz": 2,
+        "w": 2,
+        "h": 2,
+        "x_um": -1.22,
+        "z_um": 1.22,
+        "aperture_radius_um": 1.6778936810775587,
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "polygon_um": [
+          [
+            -1.18645,
+            -1.18645
+          ],
+          [
+            1.18645,
+            -1.18645
+          ],
+          [
+            1.18645,
+            1.18645
+          ],
+          [
+            -1.18645,
+            1.18645
+          ]
+        ]
+      },
+      {
+        "lens_id": "quad_2_2",
+        "kind": "2x2",
+        "ix": 2,
+        "iz": 2,
+        "w": 2,
+        "h": 2,
+        "x_um": 1.22,
+        "z_um": 1.22,
+        "aperture_radius_um": 1.6778936810775587,
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "polygon_um": [
+          [
+            -1.18645,
+            -1.18645
+          ],
+          [
+            1.18645,
+            -1.18645
+          ],
+          [
+            1.18645,
+            1.18645
+          ],
+          [
+            -1.18645,
+            1.18645
+          ]
+        ]
+      }
+    ],
+    "legacy_pixel_lens": false
+  },
+  "cfa": {
+    "pattern": "quad",
+    "color_channel": "green",
+    "shifts_um": {
+      "red": {
+        "x": 0.0,
+        "z": 0.0
+      },
+      "green": {
+        "x": 0.0,
+        "z": 0.0
+      },
+      "blue": {
+        "x": 0.0,
+        "z": 0.0
+      }
+    },
+    "polygons_descriptor": "@runs/reference_sensor_template_analysis_all_records/templates/dep_2209_801_apple_iphone_14_pro/geometry_import.json",
+    "polygons_source": "@runs/reference_sensor_template_analysis_all_records/templates/dep_2209_801_apple_iphone_14_pro/geometry_import.json",
+    "polygon_background": "passivation",
+    "polygons": [
+      {
+        "polygon_id": "red_0_0",
+        "color": "red",
+        "ix": 0,
+        "iz": 0,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "red_1_0",
+        "color": "red",
+        "ix": 1,
+        "iz": 0,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "green_2_0",
+        "color": "green",
+        "ix": 2,
+        "iz": 0,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "green_3_0",
+        "color": "green",
+        "ix": 3,
+        "iz": 0,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "red_0_1",
+        "color": "red",
+        "ix": 0,
+        "iz": 1,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "red_1_1",
+        "color": "red",
+        "ix": 1,
+        "iz": 1,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "green_2_1",
+        "color": "green",
+        "ix": 2,
+        "iz": 1,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "green_3_1",
+        "color": "green",
+        "ix": 3,
+        "iz": 1,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "green_0_2",
+        "color": "green",
+        "ix": 0,
+        "iz": 2,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "green_1_2",
+        "color": "green",
+        "ix": 1,
+        "iz": 2,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "blue_2_2",
+        "color": "blue",
+        "ix": 2,
+        "iz": 2,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "blue_3_2",
+        "color": "blue",
+        "ix": 3,
+        "iz": 2,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "green_0_3",
+        "color": "green",
+        "ix": 0,
+        "iz": 3,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "green_1_3",
+        "color": "green",
+        "ix": 1,
+        "iz": 3,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "blue_2_3",
+        "color": "blue",
+        "ix": 2,
+        "iz": 3,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      },
+      {
+        "polygon_id": "blue_3_3",
+        "color": "blue",
+        "ix": 3,
+        "iz": 3,
+        "polygon_um": [
+          [
+            -0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            -0.60145
+          ],
+          [
+            0.60145,
+            0.60145
+          ],
+          [
+            -0.60145,
+            0.60145
+          ]
+        ],
+        "shift_x_um": 0.0,
+        "shift_z_um": 0.0,
+        "source": "parametric CAD template dep_2209_801_apple_iphone_14_pro"
+      }
+    ]
+  },
+  "sensor_stack": {
+    "schema": "image_sensor_stack_v1",
+    "name": "DEP-2209-801_dep_2209_801_apple_iphone_14_pro_techinsights_proxy_stack",
+    "config_path": "/Users/seongcheoljeong/FDTD/sensor_db/generated_stack_configs/dep_2209_801_apple_iphone_14_pro.json",
+    "geometry_um": {
+      "pitch": 1.22,
+      "pml": 0.45,
+      "air_top": 0.55,
+      "lens_height": 0.488,
+      "lens_edge_gap": 0.0366,
+      "cfa_thickness": 0.671,
+      "passivation_thickness": 0.441,
+      "si_thickness": 3.6,
+      "bottom_air": 0.34999999999999964,
+      "metal_edge_width": 0.1037
+    },
+    "shield": {
+      "mode": "off",
+      "mask_edge_width_um": 0.1037,
+      "pdaf_axis": "x",
+      "notes": "Generated database keeps optical masks off unless a measured PDAF/aperture mask is modeled separately.",
+      "enabled": false
+    },
+    "color_channel": "green",
+    "material_roles": {
+      "silicon": {
+        "nk_table": "../../materials/Si-Green-2008.yml",
+        "measured": false,
+        "source": "M. A. Green, Solar Energy Materials and Solar Cells 92, 1305-1310 (2008), via refractiveindex.info database.",
+        "source_url": "https://doi.org/10.1016/j.solmat.2008.06.009",
+        "usage": "substrate / photodiode absorption volume"
+      },
+      "cfa_red": {
+        "nk_table": "../../materials/nk/cfa_red_proxy.csv",
+        "measured": false,
+        "source": "n anchored to published image-sensor-chip patent example: red filter n=1.59 at 620 nm; k remains a proxy absorption curve.",
+        "source_url": "https://patents.google.com/patent/US9657182B2/en",
+        "usage": "red color filter"
+      },
+      "cfa_green": {
+        "nk_table": "../../materials/nk/cfa_green_proxy.csv",
+        "measured": false,
+        "source": "n anchored to published image-sensor-chip patent example: green filter n=1.60 at 550 nm; k remains a proxy absorption curve.",
+        "source_url": "https://patents.google.com/patent/US9657182B2/en",
+        "usage": "green color filter"
+      },
+      "cfa_blue": {
+        "nk_table": "../../materials/nk/cfa_blue_proxy.csv",
+        "measured": false,
+        "source": "n anchored to published image-sensor-chip patent example: blue filter n=1.61 at 450 nm; k remains a proxy absorption curve.",
+        "source_url": "https://patents.google.com/patent/US9657182B2/en",
+        "usage": "blue color filter"
+      },
+      "passivation": {
+        "nk_table": "../../materials/nk/sio2_visible_proxy.csv",
+        "measured": false,
+        "source": "SiO2-like effective dielectric using fused-silica visible dispersion; BSI Al2O3 passivation patents report 1-150 nm passivation, but this single-layer model cannot represent the full AR/passivation stack.",
+        "source_url": "https://opg.optica.org/abstract.cfm?URI=josa-55-10-1205",
+        "usage": "passivation / dielectric layer"
+      },
+      "lens": {
+        "nk_table": "../../materials/nk/ocl_polymer_proxy.csv",
+        "measured": false,
+        "source": "n anchored to published image-sensor-chip patent example: microlens height 0.657 um and n=1.61; dispersion remains proxy.",
+        "source_url": "https://patents.google.com/patent/US9657182B2/en",
+        "usage": "on-chip microlens"
+      },
+      "metal": {
+        "model": "pec",
+        "source": "Stable PEC approximation for optional PDAF/edge-aperture masks. Use calibrated/dispersive metal only after stability and convergence checks.",
+        "usage": "optional PDAF/aperture mask only; not present when shield.mode is off"
+      }
+    },
+    "accuracy_notes": [
+      "Generated from report metadata/tables, not from a process deck.",
+      "CFA/OCL/passivation split is a lumped proxy when only optical stack height is known.",
+      "Material n,k values are inherited from proxy reference files.",
+      "Run optical/TCAD convergence gates before using this quantitatively.",
+      "This config is not a product-calibrated sensor stack.",
+      "CFA and OCL refractive-index anchors are public patent example values, not target-product measured values.",
+      "CFA extinction coefficients are proxy values; public sources found did not provide full RGB n,k dispersion for a target sensor.",
+      "The single passivation layer approximates a more complex BSI passivation/AR stack.",
+      "Quantitative CRA/color response requires measured geometry and n,k data for the target sensor.",
+      "Use convergence sweeps with field-decay termination before using the LUT quantitatively."
+    ]
+  },
+  "geometry": {
+    "pitch": 1.22,
+    "pml": 0.45,
+    "air_top": 0.55,
+    "lens_height": 0.488,
+    "lens_edge_gap": 0.0366,
+    "cfa_thickness": 0.671,
+    "passivation_thickness": 0.441,
+    "si_thickness": 3.6,
+    "bottom_air": 0.34999999999999964,
+    "metal_edge_width": 0.1037
+  },
+  "geometry_unsnapped": {
+    "pitch": 1.22,
+    "pml": 0.45,
+    "air_top": 0.55,
+    "lens_height": 0.488,
+    "lens_edge_gap": 0.0366,
+    "cfa_thickness": 0.671,
+    "passivation_thickness": 0.441,
+    "si_thickness": 3.6,
+    "bottom_air": 0.25,
+    "metal_edge_width": 0.1037
+  },
+  "grid_snap_y": {
+    "mode": "nearest",
+    "applied": true,
+    "resolution_px_per_um": 4,
+    "original_cell_y_um": 6.9,
+    "snapped_cell_y_um": 7.0,
+    "bottom_air_delta_um": 0.09999999999999964,
+    "active_stack_layer_thicknesses_preserved": true
+  },
+  "grid_rounding": {
+    "resolution_px_per_um": 4,
+    "axes": [
+      {
+        "axis": "x",
+        "requested_um": 4.88,
+        "requested_pixels": 19.52,
+        "rounded_pixels": 20,
+        "effective_um": 5.0,
+        "rounding_error_um": 0.1200000000000001,
+        "rounding_error_nm": 120.00000000000011,
+        "integer_grid": false
+      },
+      {
+        "axis": "y",
+        "requested_um": 7.0,
+        "requested_pixels": 28.0,
+        "rounded_pixels": 28,
+        "effective_um": 7.0,
+        "rounding_error_um": 0.0,
+        "rounding_error_nm": 0.0,
+        "integer_grid": true
+      },
+      {
+        "axis": "z",
+        "requested_um": 4.88,
+        "requested_pixels": 19.52,
+        "rounded_pixels": 20,
+        "effective_um": 5.0,
+        "rounding_error_um": 0.1200000000000001,
+        "rounding_error_nm": 120.00000000000011,
+        "integer_grid": false
+      }
+    ],
+    "all_axes_integer_grid": false,
+    "lateral_period_axes_integer_grid": false,
+    "max_abs_rounding_error_nm": 120.00000000000011,
+    "note": "Meep rounds simulation-cell dimensions to an integer number of pixels. Nonzero rounding changes the effective simulated dimensions at that resolution."
+  },
+  "resolution_px_per_um": 4,
+  "after_source_time": 0.3,
+  "termination": {
+    "mode": "fixed_after_source_time",
+    "decay_by": null,
+    "decay_check_time": null,
+    "decay_field_component": "Ez",
+    "decay_probe_y_um": null
+  },
+  "pml_um": 0.45,
+  "pupil": {
+    "f_number": null,
+    "samples_per_diameter": 1,
+    "integration": "chief_ray_only"
+  },
+  "tcad_generation_export": {
+    "schema": "tcad_generation_profile_1d_v1",
+    "incident_photon_flux_cm2_s": 1e+20,
+    "depth_axis": "depth_um_from_si_top",
+    "generation_units": "cm^-3 s^-1",
+    "method": "collapse calibrated Si volume absorption density over x/z",
+    "map_2d_schema": "tcad_generation_map_2d_x_depth_v1",
+    "map_2d_method": "collapse calibrated Si volume absorption density over z, preserving x/depth",
+    "volume_3d_schema": "tcad_generation_volume_3d_v1"
+  },
+  "wavelengths_nm": [
+    550.0
+  ],
+  "cases": [
+    {
+      "name": "center_0",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "xedge_0",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "zedge_0",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "diag_0",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "center_20",
+      "cra_x_deg": 20.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "xedge_20",
+      "cra_x_deg": 20.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "zedge_20",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 20.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "diag_20",
+      "cra_x_deg": 13.995445,
+      "cra_z_deg": 13.995445,
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "center_30",
+      "cra_x_deg": 30.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "xedge_30",
+      "cra_x_deg": 30.0,
+      "cra_z_deg": 0.0,
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "zedge_30",
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 30.0,
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    },
+    {
+      "name": "diag_30",
+      "cra_x_deg": 20.704811,
+      "cra_z_deg": 20.704811,
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "aperture_shift_x_um": null,
+      "aperture_shift_z_um": null
+    }
+  ],
+  "regions": [
+    {
+      "region_id": "pix_x0_z0",
+      "kind": "pixel",
+      "ix": 0,
+      "iz": 0,
+      "x_um": -1.83,
+      "z_um": -1.83,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x1_z0",
+      "kind": "pixel",
+      "ix": 1,
+      "iz": 0,
+      "x_um": -0.61,
+      "z_um": -1.83,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x2_z0",
+      "kind": "pixel",
+      "ix": 2,
+      "iz": 0,
+      "x_um": 0.61,
+      "z_um": -1.83,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x3_z0",
+      "kind": "pixel",
+      "ix": 3,
+      "iz": 0,
+      "x_um": 1.83,
+      "z_um": -1.83,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x0_z1",
+      "kind": "pixel",
+      "ix": 0,
+      "iz": 1,
+      "x_um": -1.83,
+      "z_um": -0.61,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x1_z1",
+      "kind": "pixel",
+      "ix": 1,
+      "iz": 1,
+      "x_um": -0.61,
+      "z_um": -0.61,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x2_z1",
+      "kind": "pixel",
+      "ix": 2,
+      "iz": 1,
+      "x_um": 0.61,
+      "z_um": -0.61,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x3_z1",
+      "kind": "pixel",
+      "ix": 3,
+      "iz": 1,
+      "x_um": 1.83,
+      "z_um": -0.61,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x0_z2",
+      "kind": "pixel",
+      "ix": 0,
+      "iz": 2,
+      "x_um": -1.83,
+      "z_um": 0.61,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x1_z2",
+      "kind": "pixel",
+      "ix": 1,
+      "iz": 2,
+      "x_um": -0.61,
+      "z_um": 0.61,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x2_z2",
+      "kind": "pixel",
+      "ix": 2,
+      "iz": 2,
+      "x_um": 0.61,
+      "z_um": 0.61,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x3_z2",
+      "kind": "pixel",
+      "ix": 3,
+      "iz": 2,
+      "x_um": 1.83,
+      "z_um": 0.61,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x0_z3",
+      "kind": "pixel",
+      "ix": 0,
+      "iz": 3,
+      "x_um": -1.83,
+      "z_um": 1.83,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x1_z3",
+      "kind": "pixel",
+      "ix": 1,
+      "iz": 3,
+      "x_um": -0.61,
+      "z_um": 1.83,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x2_z3",
+      "kind": "pixel",
+      "ix": 2,
+      "iz": 3,
+      "x_um": 0.61,
+      "z_um": 1.83,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    },
+    {
+      "region_id": "pix_x3_z3",
+      "kind": "pixel",
+      "ix": 3,
+      "iz": 3,
+      "x_um": 1.83,
+      "z_um": 1.83,
+      "sx_um": 1.22,
+      "sz_um": 1.22
+    }
+  ],
+  "summaries": [
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "center_0",
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 2.4969539282764895e-07,
+      "max_region_response": 2.3259719264927164e-08,
+      "min_region_response": 1.0284263799283866e-08,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": 0.01831241117988531,
+      "total_si_absorption_fraction_estimate": 2.4969539282764895e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 2.4969539282764895e-07,
+      "volume_absorption_total_raw": 1.2423982663831386e-06,
+      "volume_absorption_scale_to_flux": 0.20097854253657363,
+      "volume_absorption_region_fraction_sum": 1.0000000000000002,
+      "focal_centroid_x_um": -0.06482779795380504,
+      "focal_centroid_z_um": 0.09085614331999295,
+      "focal_centroid_shift_x_um": 1.155172202046195,
+      "focal_centroid_shift_z_um": 1.310856143319993,
+      "focal_rms_radius_um": 1.6083577461286322,
+      "focal_target_fraction": 0.2045367999377808,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.0
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "xedge_0",
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 2.4969539282764895e-07,
+      "max_region_response": 2.3259719264927164e-08,
+      "min_region_response": 1.0284263799283866e-08,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": 0.01831241117988531,
+      "total_si_absorption_fraction_estimate": 2.4969539282764895e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 2.4969539282764895e-07,
+      "volume_absorption_total_raw": 1.2423982663831386e-06,
+      "volume_absorption_scale_to_flux": 0.20097854253657363,
+      "volume_absorption_region_fraction_sum": 1.0000000000000002,
+      "focal_centroid_x_um": -0.06482779795380504,
+      "focal_centroid_z_um": 0.09085614331999295,
+      "focal_centroid_shift_x_um": 1.155172202046195,
+      "focal_centroid_shift_z_um": 1.310856143319993,
+      "focal_rms_radius_um": 1.6083577461286322,
+      "focal_target_fraction": 0.2045367999377808,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.0
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "zedge_0",
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 2.4969539282764895e-07,
+      "max_region_response": 2.3259719264927164e-08,
+      "min_region_response": 1.0284263799283866e-08,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": 0.01831241117988531,
+      "total_si_absorption_fraction_estimate": 2.4969539282764895e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 2.4969539282764895e-07,
+      "volume_absorption_total_raw": 1.2423982663831386e-06,
+      "volume_absorption_scale_to_flux": 0.20097854253657363,
+      "volume_absorption_region_fraction_sum": 1.0000000000000002,
+      "focal_centroid_x_um": -0.06482779795380504,
+      "focal_centroid_z_um": 0.09085614331999295,
+      "focal_centroid_shift_x_um": 1.155172202046195,
+      "focal_centroid_shift_z_um": 1.310856143319993,
+      "focal_rms_radius_um": 1.6083577461286322,
+      "focal_target_fraction": 0.2045367999377808,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.0
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "diag_0",
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 2.4969539282764895e-07,
+      "max_region_response": 2.3259719264927164e-08,
+      "min_region_response": 1.0284263799283866e-08,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": 0.01831241117988531,
+      "total_si_absorption_fraction_estimate": 2.4969539282764895e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 2.4969539282764895e-07,
+      "volume_absorption_total_raw": 1.2423982663831386e-06,
+      "volume_absorption_scale_to_flux": 0.20097854253657363,
+      "volume_absorption_region_fraction_sum": 1.0000000000000002,
+      "focal_centroid_x_um": -0.06482779795380504,
+      "focal_centroid_z_um": 0.09085614331999295,
+      "focal_centroid_shift_x_um": 1.155172202046195,
+      "focal_centroid_shift_z_um": 1.310856143319993,
+      "focal_rms_radius_um": 1.6083577461286322,
+      "focal_target_fraction": 0.2045367999377808,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.0
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "center_20",
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 20.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 1.1639845033887504e-07,
+      "max_region_response": 1.094730680564417e-08,
+      "min_region_response": 4.8561308142202556e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": 0.028461664782036995,
+      "total_si_absorption_fraction_estimate": 1.1639845033887502e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 1.1639845033887502e-07,
+      "volume_absorption_total_raw": 2.3511078545042355e-06,
+      "volume_absorption_scale_to_flux": 0.04950791607279084,
+      "volume_absorption_region_fraction_sum": 1.0,
+      "focal_centroid_x_um": -0.09874744930526724,
+      "focal_centroid_z_um": 0.0967382457033022,
+      "focal_centroid_shift_x_um": 1.1212525506947326,
+      "focal_centroid_shift_z_um": 1.3167382457033021,
+      "focal_rms_radius_um": 1.412071180519778,
+      "focal_target_fraction": 0.2687114352436019,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 0.4661617862497708
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "xedge_20",
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 20.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 1.1639845033887504e-07,
+      "max_region_response": 1.094730680564417e-08,
+      "min_region_response": 4.8561308142202556e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": 0.028461664782036995,
+      "total_si_absorption_fraction_estimate": 1.1639845033887502e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 1.1639845033887502e-07,
+      "volume_absorption_total_raw": 2.3511078545042355e-06,
+      "volume_absorption_scale_to_flux": 0.04950791607279084,
+      "volume_absorption_region_fraction_sum": 1.0,
+      "focal_centroid_x_um": -0.09874744930526724,
+      "focal_centroid_z_um": 0.0967382457033022,
+      "focal_centroid_shift_x_um": 1.1212525506947326,
+      "focal_centroid_shift_z_um": 1.3167382457033021,
+      "focal_rms_radius_um": 1.412071180519778,
+      "focal_target_fraction": 0.2687114352436019,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 0.4661617862497708
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "zedge_20",
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 20.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 4.177198831530389e-07,
+      "max_region_response": 4.114892207025342e-08,
+      "min_region_response": 1.5225676304474684e-08,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": -0.6487673009584483,
+      "total_si_absorption_fraction_estimate": 4.1771988315303885e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 4.1771988315303885e-07,
+      "volume_absorption_total_raw": 1.9111933833801486e-06,
+      "volume_absorption_scale_to_flux": 0.2185649483644909,
+      "volume_absorption_region_fraction_sum": 1.0000000000000002,
+      "focal_centroid_x_um": -0.08152216915898056,
+      "focal_centroid_z_um": -0.3041891873535027,
+      "focal_centroid_shift_x_um": 1.1384778308410195,
+      "focal_centroid_shift_z_um": 0.9158108126464972,
+      "focal_rms_radius_um": 1.3784417980931716,
+      "focal_target_fraction": 0.31403733675435963,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.6729178637323439
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "diag_20",
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 13.995445,
+      "cra_z_deg": 13.995445,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 1.6089504334821613e-07,
+      "max_region_response": 1.6980193582818687e-08,
+      "min_region_response": 5.375771292438825e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": -0.1427229223003155,
+      "total_si_absorption_fraction_estimate": 1.608950433482161e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 1.608950433482161e-07,
+      "volume_absorption_total_raw": 1.8124695223123618e-06,
+      "volume_absorption_scale_to_flux": 0.08877117180042014,
+      "volume_absorption_region_fraction_sum": 1.0,
+      "focal_centroid_x_um": -0.04431380215571585,
+      "focal_centroid_z_um": 0.02470648400169107,
+      "focal_centroid_shift_x_um": 1.175686197844284,
+      "focal_centroid_shift_z_um": 1.244706484001691,
+      "focal_rms_radius_um": 1.544960353933041,
+      "focal_target_fraction": 0.25416938741066103,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 0.6443652865444465
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "center_30",
+      "field_x_norm": 0.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 30.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 2.708360395915625e-07,
+      "max_region_response": 3.0259164147337754e-08,
+      "min_region_response": 9.306285214035707e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": -0.28366520571010895,
+      "total_si_absorption_fraction_estimate": 2.7083603959156245e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 2.7083603959156245e-07,
+      "volume_absorption_total_raw": 4.013808277914203e-06,
+      "volume_absorption_scale_to_flux": 0.06747607778922211,
+      "volume_absorption_region_fraction_sum": 1.0000000000000002,
+      "focal_centroid_x_um": -0.028391419180425044,
+      "focal_centroid_z_um": -0.07561208308512225,
+      "focal_centroid_shift_x_um": 1.1916085808195749,
+      "focal_centroid_shift_z_um": 1.1443879169148776,
+      "focal_rms_radius_um": 1.3707741674383451,
+      "focal_target_fraction": 0.2512192391428842,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.0846657462298706
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "xedge_30",
+      "field_x_norm": 1.0,
+      "field_z_norm": 0.0,
+      "cra_x_deg": 30.0,
+      "cra_z_deg": 0.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 2.708360395915625e-07,
+      "max_region_response": 3.0259164147337754e-08,
+      "min_region_response": 9.306285214035707e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": -0.28366520571010895,
+      "total_si_absorption_fraction_estimate": 2.7083603959156245e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 2.7083603959156245e-07,
+      "volume_absorption_total_raw": 4.013808277914203e-06,
+      "volume_absorption_scale_to_flux": 0.06747607778922211,
+      "volume_absorption_region_fraction_sum": 1.0000000000000002,
+      "focal_centroid_x_um": -0.028391419180425044,
+      "focal_centroid_z_um": -0.07561208308512225,
+      "focal_centroid_shift_x_um": 1.1916085808195749,
+      "focal_centroid_shift_z_um": 1.1443879169148776,
+      "focal_rms_radius_um": 1.3707741674383451,
+      "focal_target_fraction": 0.2512192391428842,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.0846657462298706
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "zedge_30",
+      "field_x_norm": 0.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 0.0,
+      "cra_z_deg": 30.0,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 2.7746424644719517e-07,
+      "max_region_response": 2.8268306325872888e-08,
+      "min_region_response": 5.6597727703456224e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": -1.1843535981139526,
+      "total_si_absorption_fraction_estimate": 2.774642464471951e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 2.774642464471951e-07,
+      "volume_absorption_total_raw": 3.2578834358343316e-06,
+      "volume_absorption_scale_to_flux": 0.0851670269707294,
+      "volume_absorption_region_fraction_sum": 1.0000000000000002,
+      "focal_centroid_x_um": -0.06161286605101597,
+      "focal_centroid_z_um": -0.4534555114343581,
+      "focal_centroid_shift_x_um": 1.158387133948984,
+      "focal_centroid_shift_z_um": 0.7665444885656418,
+      "focal_rms_radius_um": 1.3464158293349229,
+      "focal_target_fraction": 0.3461704738386716,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 1.1112109170500937
+    },
+    {
+      "schema": "camera_supercell_optical_lut_v2",
+      "mode": "ocl-layout",
+      "color_channel": "green",
+      "wavelength_nm": 550.0,
+      "case": "diag_30",
+      "field_x_norm": 1.0,
+      "field_z_norm": 1.0,
+      "cra_x_deg": 20.704811,
+      "cra_z_deg": 20.704811,
+      "lens_shift_x_um": 0.0,
+      "lens_shift_z_um": 0.0,
+      "pupil_integrated": false,
+      "pupil_ray_count": 1,
+      "total_response": 1.2199359038879413e-07,
+      "max_region_response": 1.1881059409034415e-08,
+      "min_region_response": 4.533750970066429e-09,
+      "cfa_pattern": "quad",
+      "cfa_shift_red_x_um": 0.0,
+      "cfa_shift_green_x_um": 0.0,
+      "cfa_shift_blue_x_um": 0.0,
+      "cfa_shift_red_z_um": 0.0,
+      "cfa_shift_green_z_um": 0.0,
+      "cfa_shift_blue_z_um": 0.0,
+      "cfa_polygon_count": 16,
+      "cfa_polygon_background": "passivation",
+      "ocl_layout_name": "dep_2209_801_apple_iphone_14_pro",
+      "ocl_lens_count": 4,
+      "collection_mode": "pixel",
+      "target_lens_id": "quad_0_0",
+      "source_aperture_lens_id": "quad_0_0",
+      "source_aperture_enabled": true,
+      "split_mode": "",
+      "shield_mode": "off",
+      "shield_mask_edge_width_um": 0.1037,
+      "incident_monitor_net_power_normalized": -0.20858920547340581,
+      "total_si_absorption_fraction_estimate": 1.2199359038879413e-07,
+      "signed_flux_si_absorption_fraction_diagnostic": 1.2199359038879413e-07,
+      "volume_absorption_total_raw": 4.2186719382308245e-06,
+      "volume_absorption_scale_to_flux": 0.028917534279746415,
+      "volume_absorption_region_fraction_sum": 1.0,
+      "focal_centroid_x_um": -0.049699664205632155,
+      "focal_centroid_z_um": -0.46906364072411666,
+      "focal_centroid_shift_x_um": 1.1703003357943678,
+      "focal_centroid_shift_z_um": 0.7509363592758833,
+      "focal_rms_radius_um": 1.2591174985262663,
+      "focal_target_fraction": 0.324235958301197,
+      "grid_dx_um": 0.25,
+      "si_n_at_wavelength": 4.077,
+      "si_internal_wavelength_um": 0.13490311503556537,
+      "si_internal_wavelength_pixels": 0.5396124601422615,
+      "passivation_thickness_pixels": 1.764,
+      "lens_edge_gap_pixels": 0.1464,
+      "cfa_thickness_pixels": 2.684,
+      "minimum_critical_feature_pixels": 0.1464,
+      "min_feature_pixels_required": 2.0,
+      "min_si_wavelength_pixels_required": 8.0,
+      "recommended_si_wavelength_resolution_px_per_um": 60,
+      "recommended_feature_resolution_px_per_um": 55,
+      "recommended_min_resolution_px_per_um": 60,
+      "si_wavelength_gate_pass": false,
+      "critical_feature_gate_pass": false,
+      "grid_resolution_gate_pass": false,
+      "grid_resolution_notes": "Si internal wavelength is only 0.54 grid pixels; need >= 8. Minimum critical optical feature is only 0.15 grid pixels; need >= 2.",
+      "normalized_total_response_to_first": 0.48856964883208565
+    }
+  ],
+  "long_csv": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/dep_2209_801_apple_iphone_14_pro/green/camera_lut_long.csv",
+  "pupil_ray_csv": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/dep_2209_801_apple_iphone_14_pro/green/camera_lut_pupil_rays.csv",
+  "tcad_generation_profile_1d_csv": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/dep_2209_801_apple_iphone_14_pro/green/tcad_generation_profile_1d.csv",
+  "tcad_generation_profile_1d_pupil_ray_csv": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/dep_2209_801_apple_iphone_14_pro/green/tcad_generation_profile_1d_pupil_rays.csv",
+  "tcad_generation_profile_1d_npz": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/dep_2209_801_apple_iphone_14_pro/green/tcad_generation_profile_1d.npz",
+  "tcad_generation_map_2d_npz": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/dep_2209_801_apple_iphone_14_pro/green/tcad_generation_map_2d.npz",
+  "tcad_generation_volume_3d_npz": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/dep_2209_801_apple_iphone_14_pro/green/tcad_generation_volume_3d.npz",
+  "summary_csv": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/dep_2209_801_apple_iphone_14_pro/green/camera_lut_summary.csv",
+  "npz": "/Users/seongcheoljeong/FDTD/runs/reference_sensor_cra_analysis_all_records_smoke/simulations/dep_2209_801_apple_iphone_14_pro/green/camera_lut.npz",
+  "notes": [
+    "Primary response uses Si-volume absorption distribution integrated over each collection region.",
+    "The absolute scale is calibrated to the full Si top/bottom flux absorption estimate.",
+    "TCAD 1D generation export collapses the Si volume absorption over x/z and scales it with incident_photon_flux_cm2_s.",
+    "TCAD 2D generation export preserves x/depth variation and collapses only the out-of-plane z direction.",
+    "TCAD 3D generation export preserves x/depth/z variation for future 3D electrical import.",
+    "Split-PD phase proxies are optical-only PDAF signals, not charge-collection TCAD results.",
+    "OCL shifts are explicit lens/aperture offsets in microns; replace defaults with product geometry.",
+    "Default imaging-pixel runs use shield.mode=off; metal optical masks are only present for edge or PDAF shield modes.",
+    "Finite-pupil integration samples a uniform disk in direction-cosine space using the supplied f-number.",
+    "Use resolution and time convergence before quantitative camera-system use."
+  ]
+}
