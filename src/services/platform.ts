@@ -16,6 +16,7 @@ import {
 import type {
   CameraE2EAssetIndex,
   CameraE2EIntegration,
+  CameraSensorDesignJob,
   CameraSimulationRequest,
   CameraSimulationResult,
   RadarSimulationRequest,
@@ -84,6 +85,32 @@ export async function runCameraE2ESimulation(request: CameraSimulationRequest): 
   const payload = (await response.json()) as CameraSimulationResult;
   if (!response.ok || payload.status === "failed") {
     throw new Error(payload.reason ?? payload.error ?? payload.stderr ?? "CameraE2E simulation failed");
+  }
+  return payload;
+}
+
+export async function createCameraSensorDesignJob(request: CameraSimulationRequest): Promise<CameraSensorDesignJob> {
+  const response = await fetch("/api/camera-e2e/sensor-design/jobs", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(request),
+  });
+  const payload = (await response.json()) as CameraSensorDesignJob;
+  if (!response.ok || payload.status === "failed") {
+    throw new Error(payload.error ?? payload.message ?? "CameraE2E sensor design job failed to start");
+  }
+  return payload;
+}
+
+export async function getCameraSensorDesignJob(jobId: string): Promise<CameraSensorDesignJob> {
+  const response = await fetch(`/api/camera-e2e/sensor-design/jobs/${encodeURIComponent(jobId)}`, {
+    cache: "no-store",
+  });
+  const payload = (await response.json()) as CameraSensorDesignJob;
+  if (!response.ok) {
+    throw new Error(payload.error ?? payload.message ?? "CameraE2E sensor design job not found");
   }
   return payload;
 }

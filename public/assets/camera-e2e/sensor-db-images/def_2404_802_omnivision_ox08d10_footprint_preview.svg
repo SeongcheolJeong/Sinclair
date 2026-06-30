@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560">
+<rect width="100%" height="100%" rx="10" fill="#07131f"/>
+<text x="28" y="34" fill="#e2e8f0" font-family="Inter, Arial" font-size="18" font-weight="700">OmniVision OX08D10 (DEF-2404-802)</text>
+<text x="28" y="56" fill="#94a3b8" font-family="Inter, Arial" font-size="12">3 x 3 pixels, bayer, split=none</text>
+<rect x="49.08" y="358.42" width="152.50" height="152.50" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="203.75" y="358.42" width="152.50" height="152.50" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="358.42" y="358.42" width="152.50" height="152.50" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="49.08" y="203.75" width="152.50" height="152.50" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="203.75" y="203.75" width="152.50" height="152.50" rx="3" fill="#3b82f6" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="358.42" y="203.75" width="152.50" height="152.50" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="49.08" y="49.08" width="152.50" height="152.50" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="203.75" y="49.08" width="152.50" height="152.50" rx="3" fill="#22c55e" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="358.42" y="49.08" width="152.50" height="152.50" rx="3" fill="#ef4444" opacity="0.62" stroke="#dbeafe" stroke-width="0.8"/>
+<rect x="52.25" y="361.59" width="146.16" height="146.16" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="125.33" y="434.67" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_0_0</text>
+<rect x="206.92" y="361.59" width="146.16" height="146.16" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="280.00" y="434.67" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_1_0</text>
+<rect x="361.59" y="361.59" width="146.16" height="146.16" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="434.67" y="434.67" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_2_0</text>
+<rect x="52.25" y="206.92" width="146.16" height="146.16" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="125.33" y="280.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_0_1</text>
+<rect x="206.92" y="206.92" width="146.16" height="146.16" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="280.00" y="280.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_1_1</text>
+<rect x="361.59" y="206.92" width="146.16" height="146.16" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="434.67" y="280.00" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_2_1</text>
+<rect x="52.25" y="52.25" width="146.16" height="146.16" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="125.33" y="125.33" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_0_2</text>
+<rect x="206.92" y="52.25" width="146.16" height="146.16" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="280.00" y="125.33" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_1_2</text>
+<rect x="361.59" y="52.25" width="146.16" height="146.16" rx="14" fill="none" stroke="#38bdf8" stroke-width="3"/>
+<text x="434.67" y="125.33" text-anchor="middle" fill="#e0f2fe" font-family="Inter, Arial" font-size="11" font-weight="700">ocl_2_2</text>
+<text x="28" y="532" fill="#94a3b8" font-family="Inter, Arial" font-size="12">Footprint preview from parametric CAD source; open model.step/model.brep in FreeCAD for 3D review.</text>
+</svg>

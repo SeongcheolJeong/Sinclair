@@ -538,15 +538,114 @@ export interface CameraE2EIntegration {
 
 export type CameraSimulationMode = "stackCharacterization" | "cameraEvaluation" | "scenePipeline" | "full";
 
+export type CameraSensorDesignRunPolicy = "useCache" | "forceLive";
+export type CameraSensorDesignEvidencePolicy = "labelProxy" | "allowExperimental";
+export type CameraSensorDesignEvidenceMode = "designPreview" | "fdtdEvidence" | "compare";
+export type CameraSensorDesignStackPreset = "bsiDtiDefault" | "bsiNoDti" | "fsiReference" | "custom";
+export type CameraSensorDesignFdtdMode = "qe" | "field" | "crosstalk" | "qe+field+crosstalk";
+export type CameraSensorDesignTcadMode = "collection" | "splitPd";
+export type CameraSensorDesignGatePolicy = "required" | "warnOnly";
+export type CameraSensorDesignJobStatus = "queued" | "running" | "completed" | "failed";
+export type CameraSensorDesignResultSource = "live" | "cached" | "precomputed";
+export type CameraSensorDesignGateStatus = "pass" | "warn" | "fail" | "not_run";
+export type CameraSensorDesignOclMode = "none" | "1x1" | "2x2" | "3x3";
+export type CameraSensorDesignOclCompensation = "none" | "compensated" | "custom";
+
+export interface CameraSensorDesignRequest {
+  enabled: boolean;
+  runPolicy: CameraSensorDesignRunPolicy;
+  evidencePolicy: CameraSensorDesignEvidencePolicy;
+  evidenceMode?: CameraSensorDesignEvidenceMode;
+  stackPreset?: CameraSensorDesignStackPreset;
+  microlens?: {
+    oclMode: CameraSensorDesignOclMode;
+    compensation: CameraSensorDesignOclCompensation;
+    refractiveIndex: number;
+    dtiEnabled: boolean;
+    dtiWallWidthUm: number;
+    apertureFillFactor: number;
+    spotSigmaUm: number;
+  };
+  fdtd: {
+    lutSource: string;
+    mode: CameraSensorDesignFdtdMode;
+    caseName: string;
+    craDeg: number;
+    fieldHeightDeg: number;
+    crosstalkStrength: number;
+  };
+  tcad: {
+    enabled: boolean;
+    dbSource: string;
+    caseName: string;
+    mode: CameraSensorDesignTcadMode;
+    accuracyGate: CameraSensorDesignGatePolicy;
+  };
+  pixelStackOverrides?: {
+    pixelPitchUm?: number;
+    cfaThicknessUm?: number;
+    siliconThicknessUm?: number;
+    microlensHeightUm?: number;
+    microlensOffsetUm?: number;
+    materialProfile?: string;
+  };
+}
+
+export interface CameraSensorDesignFact {
+  label: string;
+  value: string;
+  unit?: string;
+  status?: CameraSensorDesignGateStatus | "proxy" | "smoke";
+  description?: string;
+}
+
+export interface CameraSensorDesignFigure {
+  key: string;
+  title: string;
+  description: string;
+  path: string;
+  url: string;
+}
+
+export interface CameraSensorDesignMetrics {
+  status: CameraSensorDesignJobStatus;
+  source: CameraSensorDesignResultSource;
+  gateStatus: CameraSensorDesignGateStatus;
+  evidenceBadges: string[];
+  summaryFacts: CameraSensorDesignFact[];
+  warnings: string[];
+  figures: CameraSensorDesignFigure[];
+  reports?: {
+    fdtd?: string;
+    physics?: string;
+    tcad?: string;
+  };
+  fdtd?: Record<string, unknown>;
+  physics?: Record<string, unknown>;
+  tcad?: Record<string, unknown>;
+}
+
+export interface CameraSensorDesignJob {
+  jobId: string;
+  status: CameraSensorDesignJobStatus;
+  source?: CameraSensorDesignResultSource;
+  createdAt: string;
+  updatedAt: string;
+  message?: string;
+  result?: CameraSimulationResult;
+  error?: string;
+}
+
 export interface CameraSimulationRequest {
   runId?: string;
   runMode?: CameraSimulationMode;
   assets?: {
-    lensMode: "none" | "raytraceOptics" | "catalogLens" | "lensFileReference";
+    lensMode: "none" | "raytraceOptics" | "catalogLens" | "lensFileReference" | "lensDb";
     lensAsset?: string;
     sensorType: string;
     sensorVariant?: string;
     colorFilterAsset?: string;
+    imageSensorDbAsset?: string;
   };
   scene: {
     geometryMode?: "physicalGeometry" | "angularFov";
@@ -630,6 +729,7 @@ export interface CameraSimulationRequest {
     confidenceThreshold: number;
     nmsThreshold: number;
   };
+  sensorDesign?: CameraSensorDesignRequest;
 }
 
 export interface CameraSimulationArtifact {
@@ -748,6 +848,7 @@ export interface CameraSimulationResult {
     offAxisIllumination?: Record<string, string | number | boolean | number[]>;
     resolution?: Record<string, string | number | boolean | number[]>;
     fovLedger?: Record<string, string | number | boolean | number[]>;
+    sensorDesign?: Record<string, string | number | boolean | number[]>;
   };
   metrics?: {
     imageShape?: number[];
@@ -761,6 +862,7 @@ export interface CameraSimulationResult {
     perceptionProxy?: CameraPerceptionMetric | null;
     staticCamera?: CameraStaticReport;
     stackCharacterization?: CameraStaticReport;
+    sensorDesign?: CameraSensorDesignMetrics;
   };
   artifacts?: {
     sourceReference?: CameraSimulationArtifact;
@@ -768,6 +870,11 @@ export interface CameraSimulationResult {
     displayPreview?: CameraSimulationArtifact;
     sensorVolts?: CameraSimulationArtifact;
     oiPhotons?: CameraSimulationArtifact;
+    fdtdResponse?: CameraSimulationArtifact;
+    fdtdCrosstalkKernel?: CameraSimulationArtifact;
+    fdtdTcadGenerationMap?: CameraSimulationArtifact;
+    devsimCurrents?: CameraSimulationArtifact;
+    physicsValidation?: CameraSimulationArtifact;
     [key: string]: CameraSimulationArtifact | undefined;
   };
   reason?: string;
@@ -787,8 +894,12 @@ export interface CameraE2EAssetOption {
   kind:
     | "raytraceOptics"
     | "catalogLens"
+    | "lensDbEntry"
     | "lensFileReference"
     | "sensorConstructor"
+    | "imageSensorDbEntry"
+    | "sensorStackConfig"
+    | "tcadSensorDbEntry"
     | "sensorModelFile"
     | "spectralFilter"
     | "irFilter"
@@ -798,6 +909,9 @@ export interface CameraE2EAssetOption {
   testable: boolean;
   summary?: string;
   notes?: string[];
+  dbName?: string;
+  source?: string;
+  metadata?: Record<string, string | number | boolean | null | string[] | number[]>;
 }
 
 export interface CameraE2EAssetIndex {

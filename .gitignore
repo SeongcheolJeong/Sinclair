@@ -16,6 +16,7 @@ vite.config.d.ts
 # Generated runtime artifacts
 artifacts/
 public/assets/camera-e2e/live-runs/
+public/assets/camera-e2e/sensor-design-runs/
 public/assets/camera-e2e/_latest_request.json
 public/assets/radar-sim/runs/
 
